@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/cmake_install.cmake",
-		"D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/test/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

@@ -70,3 +70,6 @@ scripts/upload_to_hf.py
 *.log
 *.tmp
 tests/.tmp/
+
+# Local MSVC plugin build output (not committed)
+third_party/grid-sample3d-trt-plugin/build_win/
