@@ -94,6 +94,9 @@ included engines.
   with the MSVC x64 developer environment, CMake/Ninja, CUDA 13.5 `nvcc`,
   TensorRT 10.16 headers and `nvinfer_10.lib` (an import library can be
   generated from `nvinfer_10.dll` with `dumpbin /exports` + `lib /def`).
+  The local MSVC build output (`build_win/`: DLL, import library, object files,
+  Ninja files and CMake logs) is committed intentionally under
+  `third_party/grid-sample3d-trt-plugin/build_win/` and is not ignored.
   Place the DLL at
   `artifacts/main/renderer_runtime_artifacts/libgrid_sample_3d_plugin.dll`.
 - Engine builders write to the repository artifact layout by default:

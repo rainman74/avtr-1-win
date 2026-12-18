@@ -1,0 +1,8 @@
+D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/CMakeFiles/grid_sample_3d_plugin.dir
+D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/CMakeFiles/test.dir
+D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/CMakeFiles/edit_cache.dir
+D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/CMakeFiles/rebuild_cache.dir
+D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/test/CMakeFiles/test_grid_sample.dir
+D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/test/CMakeFiles/test.dir
+D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/test/CMakeFiles/edit_cache.dir
+D:/Sources/avtr-1-win/third_party/grid-sample3d-trt-plugin/build_win/test/CMakeFiles/rebuild_cache.dir

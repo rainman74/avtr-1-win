@@ -74,6 +74,20 @@ Without either setting (or with `AVTR1_ENGINE_BUNDLE=sm86`) the sm86 engines in 
 
 All engine bundles are tied to **TensorRT 10.16.1.11 / CUDA 13.5**; a different TensorRT/CUDA runtime requires rebuilding the engines. Engine artefacts are stored via Git LFS; run `git lfs install` and `git lfs pull` after cloning.
 
+### Local MSVC plugin build output
+
+The actual local MSVC x64 plugin build directory is included in the repository
+at `third_party/grid-sample3d-trt-plugin/build_win/` and is intentionally **not**
+git-ignored. It contains the generated
+`grid_sample_3d_plugin.dll`, `grid_sample_3d_plugin.lib` /
+`grid_sample_3d_plugin.exp`, the compiled CUDA/MSVC object files, Ninja build
+files and CMake compiler logs. Together with the source in `src/`, `CMakeLists.txt`
+and the trimmed release copy under `win64/`, this preserves the local MSVC
+build for inspection and reproduction. It is a build record, not a source
+directory: do not add it to `.gitignore`; a fresh rebuild may overwrite its
+generated files. The runtime uses the plugin DLL placed at
+`artifacts/main/renderer_runtime_artifacts/libgrid_sample_3d_plugin.dll`.
+
 Standalone Windows checks live in [tests/README.md](tests/README.md): pipeline
 load, full offline render, warm-render benchmark and native 900×636 reference.
 

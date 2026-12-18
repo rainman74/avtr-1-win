@@ -1,0 +1,8 @@
+# ninja log v7
+10	682	8192755928821877	CMakeFiles/grid_sample_3d_plugin.dir/src/grid_sample_3d_plugin.cpp.obj	e9823c80765a7106
+16	3070	8192755928881864	CMakeFiles/grid_sample_3d_plugin.dir/src/grid_sample_3d.cu.obj	a1802797346bf237
+3070	3367	8192755961752331	grid_sample_3d_plugin.dll	8e4c263d9c23e4ce
+3070	3367	8192755961752331	grid_sample_3d_plugin.lib	8e4c263d9c23e4ce
+5	6416	8192772700251883	CMakeFiles/grid_sample_3d_plugin.dir/src/grid_sample_3d.cu.obj	1c326ecf1258a632
+6417	6663	8192772764366124	grid_sample_3d_plugin.dll	8e4c263d9c23e4ce
+6417	6663	8192772764366124	grid_sample_3d_plugin.lib	8e4c263d9c23e4ce
