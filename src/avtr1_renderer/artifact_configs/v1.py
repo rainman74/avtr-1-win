@@ -43,6 +43,8 @@ which are locally built and never uploaded).
 
 from __future__ import annotations
 
+import os
+
 from avtr1_renderer.artifact_manage_basic import ArtifactSource
 
 HF_REPO_ID = "avaturn-live/avtr-1"
@@ -78,7 +80,8 @@ RENDERER_RUNTIME_ARTIFACTS: dict[str, ArtifactSource] = {
     for name in _RUNTIME_ONNX_NAMES
 }
 RENDERER_RUNTIME_ARTIFACTS["warp_plugin"] = ArtifactSource(
-    "renderer_runtime_artifacts/libgrid_sample_3d_plugin.so"
+    "renderer_runtime_artifacts/"
+    + ("libgrid_sample_3d_plugin.dll" if os.name == "nt" else "libgrid_sample_3d_plugin.so")
 )
 
 
