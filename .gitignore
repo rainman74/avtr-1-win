@@ -41,7 +41,6 @@ htmlcov/
 # Local artifact storage — large binaries, not for version control
 avaturn_storage/
 artifact_storage/
-artifacts/
 
 # Internal artifact tracker files from the old S3 downloader
 _metadata
