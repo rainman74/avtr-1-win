@@ -18,9 +18,11 @@ HuggingFace download and no HuggingFace token.
 ## Requirements
 
 Tested baseline: Windows x64/amd64, NVIDIA RTX 3080 10 GB (sm86), Python 3.12.15,
-PyTorch 2.5.1+cu121, TensorRT 10.16.1.11 (CUDA 13 libraries), ONNX Runtime GPU
-1.32.0. Other GPUs or TensorRT/CUDA versions require rebuilt TensorRT engines
-(see "Rebuild" below).
+**PyTorch 2.9.1+cu130 (CUDA 13.0)**, TensorRT 10.16.1.11 (CUDA 13 libraries),
+ONNX Runtime GPU 1.32.0. PyTorch's CUDA generation must match TensorRT; do not
+use the earlier PyTorch 2.5.1+cu121 stack with these CUDA 13 engines. Other
+GPUs or TensorRT/CUDA versions require rebuilt TensorRT engines (see "Rebuild"
+below).
 
 For running from the shipped engines:
 
@@ -58,17 +60,22 @@ files are duplicated). Select it before starting Python with
 bundle root. Without that setting the sm86 engines are used. AMPERE_PLUS was
 validated on the RTX 3080; RTX 40/50 hardware testing is still pending.
 
-Create an isolated Python 3.12 environment and install the AVTR-1 package in
-editable mode. Install the packages listed under Requirements with versions
-compatible with the baseline above; do not mix another venv or a different
-CUDA/TensorRT stack into this process.
+Create an isolated Python 3.12 environment and install the tested packages.
+Do not mix another venv or a different CUDA/TensorRT stack into this process.
+The tested standalone `.venv` was installed with:
 
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install --upgrade pip
-# install the dependencies listed above into .venv
+.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.9.1+cu130
+.venv\Scripts\python.exe -m pip install tensorrt==10.16.1.11 tensorrt-cu13==10.16.1.11 tensorrt-cu13-bindings==10.16.1.11 tensorrt-cu13-libs==10.16.1.11 onnxruntime-gpu==1.32.0 numpy==2.5.5 opencv-python-headless==5.1.0.95 soxr==1.2.0 av==19.1.0 imageio==2.38.2 imageio-ffmpeg==0.8.2 tqdm==4.70.1 attrs==26.1.0 tenacity==9.2.1 kornia==0.9.2 scikit-image==0.26.0 soundfile==0.14.0 safetensors==0.8.0 httpx==0.29.0 fastapi==0.168.0 uvicorn==0.56.0 python-multipart==0.0.34 einops==0.8.2 huggingface_hub==0.36.2 anyio==4.16.0 roma==1.8.1 onnx==1.23.2 onnx-graphsurgeon==0.6.1
 .venv\Scripts\python.exe -m pip install --no-deps -e .
 ```
+
+The shipped standard decoder engine is **FP32** (`decoder_b5_fp32.engine`);
+the FP16 decoder build caused `CUDA error 720` with TensorRT 10.16/CUDA 13.5
+on Windows. All other standard engines are FP16. Builds and tests are expected
+to run with the CUDA/TensorRT versions above.
 
 Verify that the included artifacts load (this must print `PIPELINE_LOAD_OK`):
 
