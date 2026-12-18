@@ -88,11 +88,26 @@ def get_trt_engine_path(
 ) -> Path:
     """Full path for a named TRT engine, whether built or not.
 
-    Returns the path even if the engine hasn't been built yet — callers should
-    check ``.is_file()`` before loading.
+    The default engine bundle is the repository's ``artifacts/main`` sm86
+    bundle. For the optional AMPERE_PLUS compatibility bundle set
+    ``AVTR1_ENGINE_BUNDLE=ampere-plus`` (looked up as the sibling
+    ``artifacts-ampere-plus/main`` directory) or point ``AVTR1_ENGINE_DIR``
+    directly at the engine bundle root containing the ``*_cc`` folders.
     """
     cfg = _cfg(version)
-    return get_storage_root(version) / cfg.TRT_ENGINES[engine_name]
+    storage = get_storage_root(version)
+    explicit = os.environ.get("AVTR1_ENGINE_DIR", "").strip()
+    if explicit:
+        engine_root = Path(explicit)
+    else:
+        bundle = os.environ.get("AVTR1_ENGINE_BUNDLE", "").strip().lower()
+        if bundle in ("", "sm86"):
+            engine_root = storage
+        elif bundle in ("ampere-plus", "ampere_plus"):
+            engine_root = storage.parent.parent / "artifacts-ampere-plus" / storage.name
+        else:
+            raise ValueError(f"Unknown AVTR1_ENGINE_BUNDLE={bundle!r}; use 'sm86' or 'ampere-plus'")
+    return engine_root / cfg.TRT_ENGINES[engine_name]
 
 
 def find_engine_or_onnx(

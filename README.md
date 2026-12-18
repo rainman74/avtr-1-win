@@ -42,10 +42,11 @@ The **default and currently active engine bundle** is `artifacts/main/`. Its sev
 - Default engines: `artifacts/main/renderer_runtime_artifacts_cc/` (decoder, warp, modnet, stitch) and `artifacts/main/speech2motion_runtime_artifacts_cc/` (AVTR-1 encode/decode, HuBERT)
 - Plugin DLL: `artifacts/main/renderer_runtime_artifacts/libgrid_sample_3d_plugin.dll`
 - The plugin DLL contains kernels for **sm86, sm89 and sm120** (RTX 30, RTX 40, RTX 50). The plugin alone does not make the TensorRT engines portable: the `.engine` plans are tied to their build architecture and TensorRT version.
+- The **decoder is deliberately FP32** (`decoder_b5_fp32.engine`): the FP16 decoder build triggered `CUDA error 720` with TensorRT 10.16/CUDA 13.5 on Windows. All other engines are FP16. This FP32 decoder is the validated standard build.
 
 ### Optional additional bundle: AMPERE_PLUS (for RTX 30/40/50)
 
-An **additional, optional** engine bundle is planned/being prepared:
+An **additional, optional** engine bundle is included:
 
 ```text
 artifacts-ampere-plus/main/renderer_runtime_artifacts_cc/
@@ -61,7 +62,15 @@ artifacts-ampere-plus/main/speech2motion_runtime_artifacts_cc/
 
 These seven engines are built on the RTX 3080 with **`hardware_compatibility_level = AMPERE_PLUS`**. The intention is one optional bundle that can run on Ampere (RTX 30), Ada (RTX 40) and Blackwell (RTX 50), subject to actual tests on those GPUs. **Only the seven `.engine` files are duplicated**; model weights, ONNX/Safetensors, avatars, backgrounds, normalizer and plugin DLL stay in the shared `artifacts/main/` bundle.
 
-The AMPERE_PLUS bundle is an **add-on, not a replacement** for the sm86 standard engines. It is optional; sm86 remains the default. Planned runtime selection is an explicit setting such as `AVTR1_ENGINE_BUNDLE=ampere-plus` or `AVTR1_ENGINE_DIR` pointing at the additional engine directory; without such a setting the sm86 engines are used. The selection mechanism and the AMPERE_PLUS files are not yet part of the current standard bundle and will be added and documented here once built and tested. If AMPERE_PLUS cannot run on a specific newer GPU, a separate engine build for that architecture (sm89 for RTX 40 and/or sm120 for RTX 50) is the documented fallback.
+The AMPERE_PLUS bundle is an **add-on, not a replacement** for the sm86 standard engines. It is optional; sm86 remains the default. Select it explicitly before starting Python:
+
+```powershell
+$env:AVTR1_ENGINE_BUNDLE = 'ampere-plus'
+# alternative: point directly at the engine bundle root
+# $env:AVTR1_ENGINE_DIR = 'D:\Sources\avtr-1-win\artifacts-ampere-plus\main'
+```
+
+Without either setting (or with `AVTR1_ENGINE_BUNDLE=sm86`) the sm86 engines in `artifacts/main/` are used. The AMPERE_PLUS bundle was built entirely on the RTX 3080 and has been validated on the RTX 3080 with a native Windows render without `CUDA error 720`. Testing on RTX 40/50 hardware is still required. If AMPERE_PLUS cannot run on a specific newer GPU, a separate engine build for that architecture (sm89 for RTX 40 and/or sm120 for RTX 50) is the documented fallback.
 
 All engine bundles are tied to **TensorRT 10.16.1.11 / CUDA 13.5**; a different TensorRT/CUDA runtime requires rebuilding the engines. Engine artefacts are stored via Git LFS; run `git lfs install` and `git lfs pull` after cloning.
 

@@ -28,6 +28,7 @@ def build(
     engine_path: Path,
     *,
     fp16: bool,
+    use_ampere_plus: bool = False,
     min_batch: int,
     max_batch: int,
     opt_batch: int,
@@ -59,6 +60,8 @@ def build(
         raise RuntimeError(f"ONNX parse failed for {onnx_path}")
 
     config = builder.create_builder_config()
+    if use_ampere_plus:
+        config.hardware_compatibility_level = trt.HardwareCompatibilityLevel.AMPERE_PLUS
 
     if fp16:
         config.set_flag(trt.BuilderFlag.FP16)
@@ -112,6 +115,8 @@ def main(argv: list[str] | None = None) -> None:
         help="Output engine path (default: <storage_root>/speech2motion_runtime_artifacts_cc/hubert_lbs_fp16.engine; storage root is <project_root>/artifacts/<HF_REVISION>/ or $AVTR1_LOCAL_STORAGE/<HF_REVISION>/)",
     )
     parser.add_argument("--no-fp16", action="store_true", help="Build fp32 engine")
+    parser.add_argument("--ampere-plus", action="store_true",
+                        help="Set TRT hardware_compatibility_level=AMPERE_PLUS (sm80+)")
     # Default profile covers a single chunk (3+5+5 frames @ 640 + 80 shift =
     # 8400) at batch up to 2 (speech + listen in parallel).
     parser.add_argument("--min-batch", type=int, default=1)
@@ -138,6 +143,7 @@ def main(argv: list[str] | None = None) -> None:
         f"len [{args.min_len}..{args.max_len}] (opt {args.opt_len})"
     )
     print(f"  fp16: {not args.no_fp16}")
+    print(f"  ampere_plus: {args.ampere_plus}")
     if torch.cuda.is_available():
         cap = torch.cuda.get_device_capability()
         print(f"  GPU compute capability: sm{cap[0]}{cap[1]}")
@@ -146,6 +152,7 @@ def main(argv: list[str] | None = None) -> None:
         onnx_path,
         out_path,
         fp16=not args.no_fp16,
+        use_ampere_plus=args.ampere_plus,
         min_batch=args.min_batch,
         opt_batch=args.opt_batch,
         max_batch=args.max_batch,

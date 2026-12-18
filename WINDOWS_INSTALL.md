@@ -51,6 +51,13 @@ The default artifact root is `artifacts/main/` inside the repository checkout;
 no `AVTR1_LOCAL_STORAGE` variable is needed. If you set it, point it at a parent
 directory whose child is `main` containing the same layout.
 
+The shipped default uses the sm86 engines. An optional AMPERE_PLUS engine
+bundle is included under `artifacts-ampere-plus/main/` (only the seven engine
+files are duplicated). Select it before starting Python with
+`$env:AVTR1_ENGINE_BUNDLE = "ampere-plus"` or point `AVTR1_ENGINE_DIR` at the
+bundle root. Without that setting the sm86 engines are used. AMPERE_PLUS was
+validated on the RTX 3080; RTX 40/50 hardware testing is still pending.
+
 Create an isolated Python 3.12 environment and install the AVTR-1 package in
 editable mode. Install the packages listed under Requirements with versions
 compatible with the baseline above; do not mix another venv or a different

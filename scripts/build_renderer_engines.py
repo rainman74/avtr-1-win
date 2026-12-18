@@ -211,6 +211,7 @@ def _build_decoder(
     *,
     max_batch: int,
     fp16: bool,
+    use_ampere_plus: bool = False,
 ) -> None:
     """Decoder needs no graph surgery — just relabel its batch dim to dynamic.
 
@@ -259,6 +260,8 @@ def _build_decoder(
         raise RuntimeError("[decoder] ONNX parse failed")
 
     config = builder.create_builder_config()
+    if use_ampere_plus:
+        config.hardware_compatibility_level = trt.HardwareCompatibilityLevel.AMPERE_PLUS
     if fp16:
         config.set_flag(trt.BuilderFlag.FP16)
         config.set_flag(trt.BuilderFlag.PREFER_PRECISION_CONSTRAINTS)
@@ -378,6 +381,7 @@ def _build_warp(
     *,
     max_batch: int,
     fp16: bool,
+    use_ampere_plus: bool = False,
 ) -> None:
     print(f"[warp] loading {onnx_path}")
     model = onnx.load(str(onnx_path))
@@ -404,6 +408,8 @@ def _build_warp(
         raise RuntimeError("[warp] ONNX parse failed")
 
     config = builder.create_builder_config()
+    if use_ampere_plus:
+        config.hardware_compatibility_level = trt.HardwareCompatibilityLevel.AMPERE_PLUS
     if fp16:
         config.set_flag(trt.BuilderFlag.FP16)
         config.set_flag(trt.BuilderFlag.PREFER_PRECISION_CONSTRAINTS)
@@ -465,6 +471,7 @@ def _build_modnet(
     *,
     max_batch: int,
     fp16: bool,
+    use_ampere_plus: bool = False,
 ) -> None:
     print(f"[modnet] loading {onnx_path}")
     model = onnx.load(str(onnx_path))
@@ -489,6 +496,8 @@ def _build_modnet(
         raise RuntimeError("[modnet] ONNX parse failed")
 
     config = builder.create_builder_config()
+    if use_ampere_plus:
+        config.hardware_compatibility_level = trt.HardwareCompatibilityLevel.AMPERE_PLUS
     if fp16:
         config.set_flag(trt.BuilderFlag.FP16)
         config.set_flag(trt.BuilderFlag.PREFER_PRECISION_CONSTRAINTS)
@@ -615,6 +624,7 @@ def _build_stitch(
     *,
     max_batch: int,
     fp16: bool,
+    use_ampere_plus: bool = False,
 ) -> None:
     print(f"[stitch] loading {onnx_path}")
     model = onnx.load(str(onnx_path))
@@ -640,6 +650,8 @@ def _build_stitch(
         raise RuntimeError("[stitch] ONNX parse failed")
 
     config = builder.create_builder_config()
+    if use_ampere_plus:
+        config.hardware_compatibility_level = trt.HardwareCompatibilityLevel.AMPERE_PLUS
     if fp16:
         config.set_flag(trt.BuilderFlag.FP16)
         config.set_flag(trt.BuilderFlag.PREFER_PRECISION_CONSTRAINTS)
@@ -702,6 +714,8 @@ def main(argv: list[str] | None = None) -> None:
                              "default writes each engine to its storage subdir under AVTR1_LOCAL_STORAGE")
     parser.add_argument("--max-batch", type=int, default=5)
     parser.add_argument("--no-fp16", action="store_true", help="Build fp32 engines")
+    parser.add_argument("--ampere-plus", action="store_true",
+                        help="Set TRT hardware_compatibility_level=AMPERE_PLUS (sm80+)")
     args = parser.parse_args(argv)
 
     from avtr1_renderer.avtr1_artifact_manager import get_artifact_manager, get_trt_engine_path
@@ -726,7 +740,7 @@ def main(argv: list[str] | None = None) -> None:
     if torch.cuda.is_available():
         cap = torch.cuda.get_device_capability()
         print(f"GPU compute capability: sm{cap[0]}{cap[1]}")
-    print(f"Max batch: {args.max_batch}    fp16: {fp16}")
+    print(f"Max batch: {args.max_batch}    fp16: {fp16}    ampere_plus: {args.ampere_plus}")
     print(f"Building: {', '.join(requested)}\n")
 
     written: list[Path] = []
@@ -734,23 +748,23 @@ def main(argv: list[str] | None = None) -> None:
     if "decoder" in requested:
         out = _out("decoder", f"decoder_b5_{suffix}.engine")
         out.parent.mkdir(parents=True, exist_ok=True)
-        _build_decoder(_onnx(args.decoder_onnx, "decoder_onnx"), out, max_batch=args.max_batch, fp16=fp16)
+        _build_decoder(_onnx(args.decoder_onnx, "decoder_onnx"), out, max_batch=args.max_batch, fp16=fp16, use_ampere_plus=args.ampere_plus)
         written.append(out)
     if "warp" in requested:
         out = _out("warp_network", f"warp_network_b5_{suffix}.engine")
         out.parent.mkdir(parents=True, exist_ok=True)
         plugin = args.warp_plugin if args.warp_plugin is not None else mgr.storage_path("warp_plugin")
-        _build_warp(_onnx(args.warp_onnx, "warp_network_onnx"), out, plugin, max_batch=args.max_batch, fp16=fp16)
+        _build_warp(_onnx(args.warp_onnx, "warp_network_onnx"), out, plugin, max_batch=args.max_batch, fp16=fp16, use_ampere_plus=args.ampere_plus)
         written.append(out)
     if "modnet" in requested:
         out = _out("modnet", f"modnet_b5_{suffix}.engine")
         out.parent.mkdir(parents=True, exist_ok=True)
-        _build_modnet(_onnx(args.modnet_onnx, "modnet_onnx"), out, max_batch=args.max_batch, fp16=fp16)
+        _build_modnet(_onnx(args.modnet_onnx, "modnet_onnx"), out, max_batch=args.max_batch, fp16=fp16, use_ampere_plus=args.ampere_plus)
         written.append(out)
     if "stitch" in requested:
         out = _out("stitch_network", f"stitch_network_b5_{suffix}.engine")
         out.parent.mkdir(parents=True, exist_ok=True)
-        _build_stitch(_onnx(args.stitch_onnx, "stitch_network_onnx"), out, max_batch=args.max_batch, fp16=fp16)
+        _build_stitch(_onnx(args.stitch_onnx, "stitch_network_onnx"), out, max_batch=args.max_batch, fp16=fp16, use_ampere_plus=args.ampere_plus)
         written.append(out)
 
     print("\nEngine I/O shapes:")
