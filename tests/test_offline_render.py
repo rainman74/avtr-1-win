@@ -26,6 +26,8 @@ elapsed = time.perf_counter() - t0
 print("stdout tail:\n" + "\n".join(proc.stdout.splitlines()[-25:]))
 print("stderr tail:\n" + "\n".join(proc.stderr.splitlines()[-15:]))
 print(f"exit={proc.returncode} elapsed={elapsed:.2f}s")
+if "CUDA error 720" in proc.stdout or "CUDA error 720" in proc.stderr:
+    raise SystemExit("CUDA error 720 detected in offline render output")
 if proc.returncode != 0:
     raise SystemExit(proc.returncode)
 assert OUT.is_file() and OUT.stat().st_size > 100_000, OUT

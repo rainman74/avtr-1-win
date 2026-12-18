@@ -16,7 +16,7 @@ Storage layout under ``{AVTR1_LOCAL_STORAGE}/{HF_REVISION}/`` (or
         face_mesh.onnx
         libgrid_sample_3d_plugin.so  # locally built TRT plugin (not CC-specific)
     renderer_runtime_artifacts_cc/   # locally built, CC-specific TRT engines
-        decoder_b5_fp16.engine
+        decoder_b5_fp32.engine
         warp_network_b5_fp16.engine
         stitch_network_b5_fp16.engine
         modnet_b5_fp16.engine
@@ -115,7 +115,7 @@ HF_ARTIFACTS: dict[str, ArtifactSource] = {
 # ---------------------------------------------------------------------------
 
 TRT_ENGINES: dict[str, str] = {
-    "decoder":        "renderer_runtime_artifacts_cc/decoder_b5_fp16.engine",
+    "decoder":        "renderer_runtime_artifacts_cc/decoder_b5_fp32.engine",
     "warp_network":   "renderer_runtime_artifacts_cc/warp_network_b5_fp16.engine",
     "stitch_network": "renderer_runtime_artifacts_cc/stitch_network_b5_fp16.engine",
     "modnet":         "renderer_runtime_artifacts_cc/modnet_b5_fp16.engine",

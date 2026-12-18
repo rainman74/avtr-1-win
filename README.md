@@ -49,7 +49,7 @@ An **additional, optional** engine bundle is planned/being prepared:
 
 ```text
 artifacts-ampere-plus/main/renderer_runtime_artifacts_cc/
-  decoder_b5_fp16.engine
+  decoder_b5_fp32.engine
   warp_network_b5_fp16.engine
   modnet_b5_fp16.engine
   stitch_network_b5_fp16.engine
