@@ -34,6 +34,13 @@ htmlcov/
 *.png
 *.jpg
 *.jpeg
+# Bundled artifact images are required runtime assets and are versioned via Git LFS.
+!artifacts/**/*.png
+!artifacts/**/*.jpg
+!artifacts/**/*.jpeg
+!artifacts-ampere-plus/**/*.png
+!artifacts-ampere-plus/**/*.jpg
+!artifacts-ampere-plus/**/*.jpeg
 
 # Model cache — engines are built locally, not committed
 ~/.cache/avaturn/
