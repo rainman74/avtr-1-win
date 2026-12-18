@@ -69,6 +69,7 @@ scripts/upload_to_hf.py
 .DS_Store
 *.log
 *.tmp
+tests/.tmp/
 
 # Local MSVC plugin build output
 third_party/grid-sample3d-trt-plugin/build_win/

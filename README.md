@@ -65,6 +65,9 @@ The AMPERE_PLUS bundle is an **add-on, not a replacement** for the sm86 standard
 
 All engine bundles are tied to **TensorRT 10.16.1.11 / CUDA 13.5**; a different TensorRT/CUDA runtime requires rebuilding the engines. Engine artefacts are stored via Git LFS; run `git lfs install` and `git lfs pull` after cloning.
 
+Standalone Windows checks live in [tests/README.md](tests/README.md): pipeline
+load, full offline render, warm-render benchmark and native 900×636 reference.
+
 ## Table of Contents
 
 1. [Quick Start](#1-quick-start)

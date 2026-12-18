@@ -192,7 +192,7 @@ def main() -> None:
     finally:
         writer.close()
 
-    print(f"\nDone. {produced} frames ({produced / FPS:.1f}s) → {args.out}")
+    print(f"\nDone. {produced} frames ({produced / FPS:.1f}s) -> {args.out}")
 
 
 if __name__ == "__main__":
