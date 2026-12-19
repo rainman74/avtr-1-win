@@ -26,8 +26,10 @@ Windows setup, included model/engine bundle, Git LFS and offline usage.
 - [x] Model weights
 - [x] Inference code
 - [x] Windows offline rendering and TensorRT engine bundles
+- [x] Renderer HTTP API (`src\avtr1_renderer\api\`)
+- [x] Local live-streaming backend source (`src\avaturn_live_streamer\`)
 - [ ] Technical report (Coming soon)
-- [ ] Production-ready back-end (Coming soon)
+- [ ] Documented, tested Windows setup for the WebRTC streaming backend
 
 ---
 
