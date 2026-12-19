@@ -2,9 +2,9 @@
 
 # AVTR-1
 
-**Windows x64/amd64:** see [WINDOWS_INSTALL.md](WINDOWS_INSTALL.md) for the
-standalone Windows setup, included model/engine bundle, Git LFS and offline
-usage.
+**Windows x64/amd64:** see the [Quick Start](#1-quick-start) and
+[Windows setup and tests](#windows-setup-and-tests) below for the standalone
+Windows setup, included model/engine bundle, Git LFS and offline usage.
 
 [![Project Page](https://img.shields.io/badge/Project%20Page-AVTR--1-8A2BE2)](https://avaturn-live.github.io/avtr-1-projectpage/)
 [![Managed API](https://img.shields.io/badge/Managed%20API-avaturn.live-blue?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAACYktHRAD/h4/MvwAAAAd0SU1FB+oFFA8fAzOfxeUAAAOsSURBVEjHfZVPSFxXFMa/+wYpJGqofxCrhBKcpBMTozGRdFNCSDYtpRFCFu0mWYRgNor54za7JILgspa6SALZl9JCVgndFGqqVWmpmkKjUWGCCiGOzrx376+L++Y5o5Oe1TDvfueec+53vs+oJDAKjJVo1ef6TCf0keokbehfzeg3/WCWJVJyBlUKAkmig+/ZoFJkGaN75+RueEpiP8PkAbBEOJzDgcMSYQHYYoQaf3ovPMMkAKFHRcnVMdoRAjBFelcKUhI9LHmwgwS8RS5JAg7rbAgs0lOSgkCijRUoRDuHs9ylnQCRYSjO7aMQASsciWeBIaCaaY+z5AiBpzQgTnKDPk4hGnkKhORwxRtm2EeA8eWPAAXLAw4hWrlKLZ1MJDOYoYMa+jmISDNKwZczLBEIQyc57KbrRZzhJhcQ4jqL5LE4tnnFFYQ4Rz9diF62HZYCGT+DMSAaRdwD4DHiBEIcIMMxqlH8zyMA7iHu+zbGJUOL+yOot0qbek0IvdVhNep3LehHzWpVTq06ri+U1mm90Z+ql/SpVvWSlOFtcFT0AXYTMUAEDCKeVSTic8QdIOIW4h1Y4Jp4CEQRTZwF5qjiYkydEIvDxb8scAnDHHCeBkLfxBMxCaGF24gXfEOKl7iYt6VhccxTxWUmEQNA6IBZse5ryVJHK2KwhIflEQFDiCaaWcajWNPOx28Rn5DDebJUrGGDDOK7kktKFjOQZJSXVHndjaQPhCRXtodrvphlmmlCDP1vC4OIFurIFltYF7N+HAOISS5Txfx7h/gPKb7mBeI2fvRMiSdAFNLAeWAOwyXA7nnGCLhIFX8DZ2ki8iU9FNcA+w5xiwi4g3hesYVnyRsNIDZ9D32GFveXqbW0mWb9KmlN7WrUhBb0k2b1WoGadVxfKq1uvdG8amV0WmtaICW3FnRKYhyI7vsVAR4ly1TNMTIcSJbpcbJMo76BMf8OGQrYbdeL6KKfcwhxhVds47DkWeQ6QlzgJmcQvWw6LDm6MF7QhoGwwChpxEH6qaGDmaT7CTqp5SqtiEM8wEIBGJFIeUnbx4x/aJdIWiPiFH3c4CSiIZE0W6TENNUEmKKoHmF1R1RDYIkhMoiAdu6SLaFXIQJWaSsxmFjWF8GGtkzWc2yVyXrsDUtlsp6kOMxUXIAjpk4R7GDHWCbJvM+bahiJr/RmVrQ2l1hbnmH2V4CXmGs3Y2QrUnGDcTp2m6upaO8t+ko96tDH+lDSulY0rV/0s3m9197/A6bOU5Zxdgd9AAAAAElFTkSuQmCC)](https://avaturn.live)
@@ -33,7 +33,7 @@ usage.
 
 ## Windows x64 engine bundles and GPU compatibility
 
-The public Windows repository ships a **complete offline bundle** under `artifacts/main/` via Git LFS: all model weights, ONNX/Scripted/Safetensors files, avatars/backgrounds, the normalizer, and **seven active TensorRT engines plus the FP32 fallback decoder**. No HuggingFace download or token is required for the standard run. Setup and offline commands are in [WINDOWS_INSTALL.md](WINDOWS_INSTALL.md).
+The public Windows repository ships a **complete offline bundle** under `artifacts/main/` via Git LFS: all model weights, ONNX/Scripted/Safetensors files, avatars/backgrounds, the normalizer, and **seven active TensorRT engines plus the FP32 fallback decoder**. No HuggingFace download or token is required for the standard run. The [Quick Start](#1-quick-start) below covers setup and offline commands.
 
 ### Standard bundle: sm86 (RTX 30 / RTX 3080)
 
@@ -90,9 +90,8 @@ load, full offline render, warm-render benchmark and native 900×636 reference.
 ## 1. 🚀 Quick Start
 
 This guide covers the standalone **Windows x64** runtime with the included
-offline engine and model bundle. For the exact pinned environment setup and
-optional plugin/engine rebuild instructions, see
-[WINDOWS_INSTALL.md](WINDOWS_INSTALL.md).
+offline engine and model bundle, including the tested pinned Python environment
+and optional plugin/engine rebuild instructions.
 
 ### Prerequisites
 
@@ -104,10 +103,14 @@ optional plugin/engine rebuild instructions, see
   with MSVC x64, CMake/Ninja, CUDA 13.5 `nvcc`, TensorRT 10.16 headers and an
   import library for `nvinfer_10.dll`
 
-The tested Python stack is **PyTorch 2.9.1+cu130**, **TensorRT 10.16.1.11**
+The tested baseline is Windows x64/amd64, NVIDIA RTX 3080 10 GB (sm86) and
+Python 3.12.15 with **PyTorch 2.9.1+cu130 (CUDA 13.0)**, **TensorRT 10.16.1.11**
 (CUDA 13 libraries) and **ONNX Runtime GPU 1.32.0**. The included Windows
-engines are built for TensorRT 10.16.1.11 / CUDA 13.5. Do not mix another venv
-or a different CUDA/TensorRT stack.
+engines are built for TensorRT 10.16.1.11 / CUDA 13.5. PyTorch's CUDA generation
+must match TensorRT; do not use the earlier PyTorch 2.5.1+cu121 stack with these
+CUDA 13 engines. The Windows `tensorrt` runtime must match the DLL/engine
+version. Other GPUs or TensorRT/CUDA versions require rebuilt TensorRT engines.
+Do not mix another venv or a different CUDA/TensorRT stack.
 
 ### Install
 
@@ -123,15 +126,23 @@ model weights, ONNX/Scripted/Safetensors files, avatar/background assets, the
 normalizer and **seven active TensorRT engines plus the FP32 fallback decoder**.
 **No HuggingFace login, token or weight download is needed.**
 
-Create the isolated Python 3.12 `.venv` and install the exact tested package
-set from [WINDOWS_INSTALL.md → Install](WINDOWS_INSTALL.md#install), then install
-the local package:
+Create an isolated Python 3.12 `.venv` and install the tested packages. Do not
+mix another venv or a different CUDA/TensorRT stack into this process. The
+tested standalone `.venv` was installed with:
 
 ```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.9.1+cu130
+.venv\Scripts\python.exe -m pip install tensorrt==10.16.1.11 tensorrt-cu13==10.16.1.11 tensorrt-cu13-bindings==10.16.1.11 tensorrt-cu13-libs==10.16.1.11 onnxruntime-gpu==1.32.0 numpy==2.5.5 opencv-python-headless==5.1.0.95 soxr==1.2.0 av==19.1.0 imageio==2.38.2 imageio-ffmpeg==0.8.2 tqdm==4.70.1 attrs==26.1.0 tenacity==9.2.1 kornia==0.9.2 scikit-image==0.26.0 soundfile==0.14.0 safetensors==0.8.0 httpx==0.29.0 fastapi==0.168.0 uvicorn==0.56.0 python-multipart==0.0.34 einops==0.8.2 huggingface_hub==0.36.2 anyio==4.16.0 roma==1.8.1 onnx==1.23.2 onnx-graphsurgeon==0.6.1
 .venv\Scripts\python.exe -m pip install --no-deps -e .
 ```
 
 ### Engine bundles
+
+The default artifact root is `artifacts\main\` inside the repository checkout;
+no `AVTR1_LOCAL_STORAGE` variable is needed. If you set it, point it at a parent
+directory whose child is `main` containing the same layout.
 
 The default bundle is **sm86** in `artifacts\main\` and needs no environment
 variable. The optional **AMPERE_PLUS** bundle is in
@@ -222,11 +233,27 @@ purpose.
 
 ## Windows setup and tests
 
-- **Full setup and pinned dependencies:** [WINDOWS_INSTALL.md](WINDOWS_INSTALL.md)
 - **Pipeline load, offline render and warm-render Windows tests:** [tests/README.md](tests/README.md)
+- **Included artifacts:** all model weights, ONNX/Scripted/Safetensors files and
+  avatar/background assets under `artifacts\main\`; all seven active Windows
+  TensorRT engines under `artifacts\main\renderer_runtime_artifacts_cc\` and
+  `artifacts\main\speech2motion_runtime_artifacts_cc\` plus the FP32 fallback
+  decoder `decoder_b5_fp32.engine`; and the native grid-sample TensorRT plugin
+  DLL at `artifacts\main\renderer_runtime_artifacts\libgrid_sample_3d_plugin.dll`
+  (source and Windows build files in `third_party/grid-sample3d-trt-plugin\`).
+  Large files are stored with Git LFS; the standard workflow needs no
+  HuggingFace download and no HuggingFace token.
 - **Optional engine rebuild:** the bundled engines are ready for RTX 3080 /
   TensorRT 10.16.1.11 / CUDA 13.5. A rebuild is only needed for another
   GPU/TensorRT/CUDA combination or to reproduce them.
+- **Rebuild prerequisites:** Visual Studio 2026 or Build Tools 2022+ with MSVC
+  x64, CMake/Ninja, CUDA 13.5 `nvcc`, TensorRT 10.16 headers and an import
+  library `nvinfer_10.lib` (it can be generated from `nvinfer_10.dll` with
+  `dumpbin /exports` + `lib /def`).
+- **Plugin DLL rebuild:** the plugin source is in
+  `third_party\grid-sample3d-trt-plugin\`. Build it with the MSVC x64 developer
+  environment and place the resulting DLL at
+  `artifacts\main\renderer_runtime_artifacts\libgrid_sample_3d_plugin.dll`.
 
 Rebuild the default mixed-precision decoder without touching the FP32 fallback:
 
@@ -237,9 +264,11 @@ Rebuild the default mixed-precision decoder without touching the FP32 fallback:
 Use `--ampere-plus --out-dir artifacts-ampere-plus\main\renderer_runtime_artifacts_cc`
 for the optional compatibility bundle. Other engine builders are
 `scripts\build_avtr1_engines.py` and `scripts\build_hubert_engine.py`.
+Engine builders write to the repository artifact layout by default; do not copy
+Linux `.engine` or `.so` files into this repository.
 The mixed-precision pin is required for the Windows decoder; do not build an
-unpinned FP16 decoder for this runtime. Plugin DLL rebuild details and the
-tested package list are in [WINDOWS_INSTALL.md](WINDOWS_INSTALL.md).
+unpinned FP16 decoder for this runtime. After a rebuild, put the new
+engines/plugin DLL into `artifacts\main\` and commit them with Git LFS.
 
 ---
 

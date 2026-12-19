@@ -5,8 +5,8 @@ use only this repository's source, bundled artifacts in `artifacts/main/`, the
 shipped TensorRT engines and the native plugin DLL. No Nora components are
 required. All paths resolve relative to this `tests` folder.
 
-Run them from the repository root with the Python environment that contains
-the Windows dependencies listed in `WINDOWS_INSTALL.md`.
+Run them from the repository root with the Python environment whose Windows
+dependencies are listed in the main [README.md](../README.md#1-quick-start).
 
 | Script | Purpose |
 |---|---|
