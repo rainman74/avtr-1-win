@@ -25,7 +25,7 @@ usage.
 
 - [x] Model weights
 - [x] Inference code
-- [x] Interactive streaming demo
+- [x] Windows offline rendering and TensorRT engine bundles
 - [ ] Technical report (Coming soon)
 - [ ] Production-ready back-end (Coming soon)
 
@@ -68,12 +68,12 @@ The AMPERE_PLUS bundle is an **add-on, not a replacement** for the sm86 standard
 ```powershell
 $env:AVTR1_ENGINE_BUNDLE = 'ampere-plus'
 # alternative: point directly at the engine bundle root
-# $env:AVTR1_ENGINE_DIR = 'D:\Sources\avtr-1-win\artifacts-ampere-plus\main'
+# $env:AVTR1_ENGINE_DIR = '<repo>\artifacts-ampere-plus\main'
 ```
 
 Without either setting (or with `AVTR1_ENGINE_BUNDLE=sm86`) the sm86 engines in `artifacts/main/` are used. The AMPERE_PLUS bundle was built entirely on the RTX 3080 and has been validated on the RTX 3080 with a native Windows render without `CUDA error 720`. Testing on RTX 40/50 hardware is still required. If AMPERE_PLUS cannot run on a specific newer GPU, a separate engine build for that architecture (sm89 for RTX 40 and/or sm120 for RTX 50) is the documented fallback.
 
-All engine bundles are tied to **TensorRT 10.16.1.11 / CUDA 13.5**; a different TensorRT/CUDA runtime requires rebuilding the engines. Engine artefacts are stored via Git LFS; run `git lfs install` and `git lfs pull` after cloning.
+All Windows engine bundles are tied to **TensorRT 10.16.1.11 / CUDA 13.5**; a different TensorRT/CUDA runtime requires rebuilding the engines. Engine artefacts are stored via Git LFS; run `git lfs install` and `git lfs pull` after cloning.
 
 Standalone Windows checks live in [tests/README.md](tests/README.md): pipeline
 load, full offline render, warm-render benchmark and native 900×636 reference.
@@ -82,194 +82,164 @@ load, full offline render, warm-render benchmark and native 900×636 reference.
 
 1. [Quick Start](#1-quick-start)
 2. [Performance](#2-performance)
-3. [Troubleshooting](#troubleshooting)
+3. [Windows setup and tests](#windows-setup-and-tests)
+4. [License](#license)
 
 ---
 
 ## 1. 🚀 Quick Start
 
+This guide covers the standalone **Windows x64** runtime with the included
+offline engine and model bundle. For the exact pinned environment setup and
+optional plugin/engine rebuild instructions, see
+[WINDOWS_INSTALL.md](WINDOWS_INSTALL.md).
+
 ### Prerequisites
 
-- Linux
-- NVIDIA GPU (Ampere or later recommended)
-- CUDA 12.x + TensorRT 10.x
-- [pixi](https://prefix.dev/) — `curl -fsSL https://pixi.sh/install.sh | sh`
+- Windows x64/amd64 with an NVIDIA GPU (RTX 3080 10 GB / sm86 is the tested baseline)
+- Python 3.12 x64
+- Git with Git LFS
+- `ffmpeg.exe` available on `PATH`
+- Optional for engine/plugin rebuilds: Visual Studio 2026 or Build Tools 2022+
+  with MSVC x64, CMake/Ninja, CUDA 13.5 `nvcc`, TensorRT 10.16 headers and an
+  import library for `nvinfer_10.dll`
+
+The tested Python stack is **PyTorch 2.9.1+cu130**, **TensorRT 10.16.1.11**
+(CUDA 13 libraries) and **ONNX Runtime GPU 1.32.0**. The included Windows
+engines are built for TensorRT 10.16.1.11 / CUDA 13.5. Do not mix another venv
+or a different CUDA/TensorRT stack.
 
 ### Install
 
-```bash
-git clone https://github.com/avaturn-live/avtr-1.git
-cd avtr-1
-pixi install
+```powershell
+git lfs install
+git clone https://github.com/rainman74/avtr-1-win.git
+cd avtr-1-win
+git lfs pull
 ```
 
-### Set storage path (Optional)
+The repository ships a complete offline bundle under `artifacts\main\`:
+model weights, ONNX/Scripted/Safetensors files, avatar/background assets, the
+normalizer and **seven active TensorRT engines plus the FP32 fallback decoder**.
+**No HuggingFace login, token or weight download is needed.**
 
-```bash
-export AVTR1_LOCAL_STORAGE=/path/to/avtr1_storage
+Create the isolated Python 3.12 `.venv` and install the exact tested package
+set from [WINDOWS_INSTALL.md → Install](WINDOWS_INSTALL.md#install), then install
+the local package:
+
+```powershell
+.venv\Scripts\python.exe -m pip install --no-deps -e .
 ```
 
-All downloaded weights and built engines go here. Defaults to `<project_root>/artifacts/` (the repo checkout, not the caller's working directory) when unset.
+### Engine bundles
 
-### Download weights
+The default bundle is **sm86** in `artifacts\main\` and needs no environment
+variable. The optional **AMPERE_PLUS** bundle is in
+`artifacts-ampere-plus\main\`; select it **before** starting Python if needed:
 
-```bash
-pixi run download
+```powershell
+$env:AVTR1_ENGINE_BUNDLE = 'ampere-plus'
+# alternative: point directly at the engine bundle root
+# $env:AVTR1_ENGINE_DIR = '<repo>\artifacts-ampere-plus\main'
 ```
 
-First run will prompt for a HuggingFace login via `hf auth login`
-(automatically invoked as a dependency of `download`).
+AMPERE_PLUS was validated on the RTX 3080 only. RTX 40/50 hardware testing is
+still pending. The sm86 bundle remains the default.
 
-### Build TRT engines
+### Verify the installation
 
-Weights are pulled from two public HF repos by the previous step:
-AVTR-1 weights from [avaturn-live/avtr-1](https://huggingface.co/avaturn-live/avtr-1)
-and LivePortrait weights repackaged as ONNX graphs from
-[digital-avatar/ditto-talkinghead](https://huggingface.co/digital-avatar/ditto-talkinghead).
-TRT engines are compute-capability specific and built locally — run the scripts
-below once per machine; outputs land under `$AVTR1_LOCAL_STORAGE`.
-
-```bash
-# Build everything at once
-pixi run build-trt-engines
-
-# Or individually
-pixi run build-trt-engines-avtr1
-pixi run build-trt-engines-renderer
-pixi run build-trt-engines-hubert
+```powershell
+.venv\Scripts\python.exe -c "from avtr1_renderer.pipeline import Pipeline; p,r=Pipeline.from_artifacts(avatar_ids=['maria'],out_size=(720,1280)); print('PIPELINE_LOAD_OK', list(r))"
 ```
-
-### Run interactive demo
-```bash
-pixi run interactive-demo
-```
-
 
 ### Run offline generation
 
-**Single speaker.** Avatar lip-syncs the given audio track.
+**Single speaker.** The avatar lip-syncs the given audio track:
 
-```bash
-pixi run generate_offline --speech example/speaker_1.ogg
-
-# with a custom avatar and background:
-pixi run generate_offline --speech example/speaker_1.ogg --avatar maria --bg minimal_office
+```powershell
+.venv\Scripts\python.exe scripts\generate_offline.py --speech example\speaker_1.ogg --avatar maria --bg plain_white --out out\maria.mp4
 ```
 
-**Two-speaker dialogue.** Avatar voices `--speech` and reacts (active listening) to the peer audio on `--listen`. Run twice with the tracks swapped to render both sides of the conversation.
+**Two-speaker dialogue.** The avatar voices `--speech` and reacts (active
+listening) to the peer audio on `--listen`. Render each side separately; both
+commands use the included `speaker_1.ogg` and `speaker_2.ogg`:
 
-```bash
+```powershell
 # avatar = speaker 1 (elena)
-pixi run generate_offline --speech example/speaker_1.ogg --listen example/speaker_2.ogg --avatar elena  --out elena.mp4
+.venv\Scripts\python.exe scripts\generate_offline.py --speech example\speaker_1.ogg --listen example\speaker_2.ogg --avatar elena --bg plain_white --out elena.mp4
 # avatar = speaker 2 (marcus)
-pixi run generate_offline --speech example/speaker_2.ogg --listen example/speaker_1.ogg --avatar marcus --out marcus.mp4
-
-# stitch both sides into a single side-by-side video:
-ffmpeg -i elena.mp4 -i marcus.mp4 -filter_complex \
-  "[0:v][1:v]hstack=inputs=2[v];[0:a][1:a]amix=inputs=2[a]" \
-  -map "[v]" -map "[a]" dialogue.mp4
+.venv\Scripts\python.exe scripts\generate_offline.py --speech example\speaker_2.ogg --listen example\speaker_1.ogg --avatar marcus --bg plain_white --out marcus.mp4
 ```
 
-**Silence / idle motion.** No audio — renders idle micro-motion for the given duration.
+Stitch both sides into one side-by-side video with `ffmpeg`:
 
-```bash
-pixi run generate_offline --duration 10
+```powershell
+ffmpeg -i elena.mp4 -i marcus.mp4 -filter_complex "[0:v][1:v]hstack=inputs=2[v];[0:a][1:a]amix=inputs=2[a]" -map "[v]" -map "[a]" dialogue.mp4
 ```
 
-Available avatars are the filenames (without `.png`) inside
-`$AVTR1_LOCAL_STORAGE/v1/avatars_artifacts/reference_frames/` after downloading.
+**Silence / idle motion.** No audio — render idle micro-motion for the given
+duration:
+
+```powershell
+.venv\Scripts\python.exe scripts\generate_offline.py --duration 10 --bg plain_white --out idle.mp4
+```
+
+Available avatar IDs are the filenames (without `.png`) in
+`artifacts\main\avatars_artifacts\reference_frames\`. Background IDs such as
+`plain_white`, `minimal_office` or `beige_sofa` match the files in
+`artifacts\main\avatars_artifacts\backgrounds\`.
+
 ---
 
 ## 2. Performance
 
 ### Per-chunk latency
 
-AVTR-1 generates motion in 5-frame chunks end-to-end. At 25 fps that's 200 ms
-of output per chunk, so any GPU under that line runs in real-time.
+AVTR-1 generates motion in 5-frame chunks end-to-end. At 25 fps that is 200 ms
+of output per chunk, so a GPU whose latency is below 200 ms keeps up with
+real-time playback. Real-time factor = 200 ms / latency; ≥ 1.0× means the GPU
+keeps up with 25 fps.
 
-| GPU         | Latency / 5-frame chunk | Real-time factor |
-| ----------- | ----------------------- | ---------------- |
-| L40         | 84 ms                   | 2.4×             |
-| A100        | 91 ms                   | 2.2×             |
-| RTX 4060 Ti | 166 ms                  | 1.2×             |
-| RTX 3070    | 181 ms                  | 1.1×             |
-| L4          | 202 ms                  | 0.99×            |
-| RTX 3060 Ti | 206 ms                  | 0.97×            |
-| RTX 4060    | 232 ms                  | 0.86×            |
+### Windows reference (RTX 3080 10 GB, sm86)
 
-Real-time factor = 200 ms / latency. ≥ 1.0× means the GPU keeps up with 25 fps.
+These values were measured on Windows with the bundled runtime using
+**900×740, a 5 s WAV and 125 frames**. Latency depends on viewport size, audio
+length, driver/GPU clocks and other GPU load; measure the current machine with
+the Windows tests in [tests/README.md](tests/README.md).
+
+| GPU / stack | Decoder | Render (125 frames) | Average per 5-frame chunk | Real-time factor |
+|---|---|---:|---:|---:|
+| RTX 3080 10 GB / Windows / sm86 | mixed precision (`decoder_b5_fp16_pinned.engine`) | 4.12 s | ~158 ms | ~1.26× |
+| RTX 3080 10 GB / Windows / sm86 | all-FP32 fallback (`decoder_b5_fp32.engine`) | 7.00 s | ~273 ms | ~0.73× |
+
+The mixed-precision decoder pins 16 InstanceNormalization layers and their
+outputs to FP32 while the remaining decoder layers stay FP16. An unpinned
+all-FP16 decoder is not a supported Windows configuration. RTX 40/50 hardware
+validation is still pending; the optional AMPERE_PLUS bundle exists for that
+purpose.
 
 ---
 
-## Troubleshooting
+## Windows setup and tests
 
-<details>
-<summary><b>TURN server setup</b> (optional)</summary>
+- **Full setup and pinned dependencies:** [WINDOWS_INSTALL.md](WINDOWS_INSTALL.md)
+- **Pipeline load, offline render and warm-render Windows tests:** [tests/README.md](tests/README.md)
+- **Optional engine rebuild:** the bundled engines are ready for RTX 3080 /
+  TensorRT 10.16.1.11 / CUDA 13.5. A rebuild is only needed for another
+  GPU/TensorRT/CUDA combination or to reproduce them.
 
-ICE tries direct UDP first (host candidates + STUN-reflexive
-candidates from a public STUN server) and only needs a TURN relay when the
-network in between can't pass UDP between browser and streamer — typical
-when the streamer lives on a cloud VM whose security group blocks inbound
-UDP, or when one peer is behind symmetric NAT.
+Rebuild the default mixed-precision decoder without touching the FP32 fallback:
 
-If direct UDP works for your setup you can skip this section entirely. The
-browser's connectivity card after the engine dropdown tells you which path
-ICE actually picked, and the same UI links back here when the verdict is
-"only TURN works" or "nothing worked".
-
-The project is wired for **Cloudflare's Realtime TURN**. The free tier is
-generous enough for development; no credit card required.
-
-**1. Create a TURN application on Cloudflare**
-
-- Sign in to [dash.cloudflare.com](https://dash.cloudflare.com).
-- Navigate to **Realtime → TURN Server**.
-- Click **Create TURN App**, give it a name (e.g. `avtr1-dev`), and submit.
-
-**2. Copy the two credential values**
-
-On the application's detail page you'll see:
-
-- **Turn Key ID** — short identifier (looks like a UUID without dashes).
-- **API Token** — long secret shown only once at creation. Save it before
-  navigating away.
-
-**3. Put them in `.env`**
-
-```dotenv
-CLOUDFLARE_TURN_KEY_ID="<Turn Key ID>"
-CLOUDFLARE_TURN_KEY_TOKEN="<API Token>"
+```powershell
+.venv\Scripts\python.exe scripts\build_renderer_engines.py decoder --pin-decoder-norms-fp32 --out-dir artifacts\main\renderer_runtime_artifacts_cc
 ```
 
-That's it. On the next `/ice-servers` request the streamer mints a fresh,
-short-lived TURN credential per session via Cloudflare's
-`/v1/turn/keys/{kid}/credentials/generate` endpoint — the long-lived API
-token never leaves the server. You can verify it picked up the keys by
-watching the streamer log for `ice: using Cloudflare TURN` on the first
-browser request.
-
-The browser-side connectivity probe (the small status card under the
-controls) tells you which ICE path actually wins:
-
-- ✓ **host** — the browser saw its own local interface; always present.
-- ✓ **server-reflexive via STUN** — the browser learned its public IP via
-  STUN; doesn't prove the streamer is reachable on UDP from the browser.
-- ✓ **relay via TURN** — the browser successfully allocated a Cloudflare
-  TURN relay; required when direct UDP can't traverse the network in
-  between.
-
-If the relay check fails while TURN is configured the most likely cause is
-wrong credentials — re-check that you copied the full **API Token** (not
-the Key ID twice) into `CLOUDFLARE_TURN_KEY_TOKEN`.
-
-**Alternatives.** Anything that speaks the standard TURN protocol works.
-Set `TURN_URL` (and optionally `TURN_USERNAME` / `TURN_CREDENTIAL`) instead
-of the Cloudflare variables and `resolve_ice_servers()` will use it
-verbatim — e.g. a self-hosted [coturn](https://github.com/coturn/coturn) on
-a small VM. STUN-only also works *if* you can open the appropriate UDP
-port range inbound on whatever firewall sits in front of the streamer.
-
-</details>
+Use `--ampere-plus --out-dir artifacts-ampere-plus\main\renderer_runtime_artifacts_cc`
+for the optional compatibility bundle. Other engine builders are
+`scripts\build_avtr1_engines.py` and `scripts\build_hubert_engine.py`.
+The mixed-precision pin is required for the Windows decoder; do not build an
+unpinned FP16 decoder for this runtime. Plugin DLL rebuild details and the
+tested package list are in [WINDOWS_INSTALL.md](WINDOWS_INSTALL.md).
 
 ---
 
