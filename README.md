@@ -297,8 +297,13 @@ transitive dependencies. The upstream local stream UI uses the hosted OpenAI
 or Cartesia conversation engines; their credentials are entered per session
 in the local stream UI and are not stored in this repository. Nora is a
 separate local-server WebRTC integration and alternative that does not
-require such a hosted conversation engine. On Windows, install the packages
-into the active `.venv` with the pip command above; `pixi` is not required.
+require such a hosted conversation engine. On Windows, install these additional
+streamer packages into the active `.venv` with the command above: `aiortc`,
+`asyncstdlib`, `openai`, `pydantic-settings`, `structlog`, `typer`,
+`typeid-python`, `uuid6`, `python-dotenv`, `soxr`, `websockets` and
+`opentelemetry-api`. The renderer/offline prerequisites already include
+`fastapi`, `uvicorn`, `numpy`, `httpx`, `tenacity`, `attrs`, `av` and `anyio`.
+`pixi` is not required on Windows.
 
 ### Windows launch
 
