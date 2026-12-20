@@ -299,8 +299,6 @@ in the local stream UI and are not stored in this repository. Nora is a
 separate local-server WebRTC integration and alternative that does not
 require such a hosted conversation engine. On Windows, install the packages
 into the active `.venv` with the pip command above; `pixi` is not required.
-On Linux, the `[feature.streamer]` Pixi environment in `pixi.toml` already
-contains these streamer dependencies.
 
 ### Windows launch
 
