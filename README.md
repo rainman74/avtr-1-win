@@ -85,7 +85,7 @@ load, full offline render, warm-render benchmark and native 900×636 reference.
 1. [Quick Start](#1-quick-start)
 2. [Performance](#2-performance)
 3. [Windows setup and tests](#windows-setup-and-tests)
-4. [Local streaming runtime options](#local-streaming-runtime-options)
+4. [WebRTC streaming runtime options](#webrtc-streaming-runtime-options)
 5. [License](#license)
 
 ---
@@ -96,7 +96,7 @@ This guide covers the standalone **Windows x64** runtime with the included
 offline engine and model bundle, including the tested pinned Python environment
 and optional plugin/engine rebuild instructions.
 
-### Prerequisites
+### Prerequisites (renderer / offline generation)
 
 - Windows x64/amd64 with an NVIDIA GPU (RTX 3080 10 GB / sm86 is the tested baseline)
 - Python 3.12 x64
@@ -105,6 +105,10 @@ and optional plugin/engine rebuild instructions.
 - Optional for engine/plugin rebuilds: Visual Studio 2026 or Build Tools 2022+
   with MSVC x64, CMake/Ninja, CUDA 13.5 `nvcc`, TensorRT 10.16 headers and an
   import library for `nvinfer_10.dll`
+
+These prerequisites cover the renderer and offline generation. The WebRTC
+streaming runtime needs additional Python packages and a separate launch path;
+see [WebRTC streaming runtime options](#webrtc-streaming-runtime-options).
 
 The tested baseline is Windows x64/amd64, NVIDIA RTX 3080 10 GB (sm86) and
 Python 3.12.15 with **PyTorch 2.9.1+cu130 (CUDA 13.0)**, **TensorRT 10.16.1.11**
@@ -275,7 +279,25 @@ engines/plugin DLL into `artifacts\main\` and commit them with Git LFS.
 
 ---
 
-## Local streaming runtime options
+## WebRTC streaming runtime options
+
+### Prerequisites and installation
+
+The WebRTC streaming runtime uses the same Windows x64, NVIDIA GPU, Python 3.12,
+Git LFS and `ffmpeg.exe` baseline as the renderer. In addition to the offline
+packages above, the streamer and its local WebRTC stack need:
+
+```powershell
+.venv\Scripts\python.exe -m pip install aiortc asyncstdlib openai pydantic-settings structlog typer typeid-python uuid6 python-dotenv soxr websockets opentelemetry-api
+```
+
+These packages provide the local WebRTC peer, conversation-engine clients,
+settings/logging and CLI used by the streamer. `aiortc` pulls its own
+transitive dependencies. The upstream local stream UI runs a conversation
+engine such as OpenAI or Cartesia; credentials are entered per session in the
+local stream UI and are not stored in this repository. On Linux the
+`[feature.streamer]` Pixi environment in `pixi.toml` already contains these
+streamer dependencies.
 
 ### Windows launch
 
