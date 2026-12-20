@@ -150,6 +150,7 @@ ShutdownReason = Literal[
     "user_absent_timeout",
     "max_duration_reached",
     "agent_left",
+    "connection_lost",
 ]
 
 

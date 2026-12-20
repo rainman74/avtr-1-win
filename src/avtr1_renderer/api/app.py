@@ -25,6 +25,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
+import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -125,17 +126,33 @@ def run_chunk(
 async def lifespan(app: FastAPI):
     t0 = time.monotonic()
 
-    # Auto-discover all portrait PNGs in reference_frames.
+    # Optional API overrides. AVTR1_API_OUT_SIZE is width x height; the
+    # pipeline's own out_size argument is (H, W).
+    out_w, out_h = _api_out_size()
+    portraits_override = os.environ.get("AVTR1_API_PORTRAITS_DIR", "").strip()
+    # Auto-discover portrait PNGs (normally from the artifact directory).
     from avtr1_renderer.avtr1_artifact_manager import get_artifact_manager
     mgr = get_artifact_manager()
-    portraits_dir = Path(mgr.get_artifact_path("reference_frames"))
+    portraits_dir = (
+        Path(portraits_override)
+        if portraits_override
+        else Path(mgr.get_artifact_path("reference_frames"))
+    )
     avatar_ids = [p.stem for p in sorted(portraits_dir.glob("*.png"))]
+    wanted = os.environ.get("AVTR1_API_AVATARS", "").strip()
+    if wanted:
+        selected = [part.strip() for part in wanted.split(",") if part.strip()]
+        missing = [name for name in selected if name not in avatar_ids]
+        if missing:
+            raise RuntimeError(f"Requested AVTR1_API_AVATARS not found: {missing}")
+        avatar_ids = selected
     if not avatar_ids:
         raise RuntimeError(f"No avatar PNGs found in {portraits_dir}")
 
     pipeline, registry = Pipeline.from_artifacts(
         avatar_ids=avatar_ids,
         portraits_dir=portraits_dir,
+        out_size=(out_h, out_w),
     )
     LOG.info("Avatars: %s", ", ".join(sorted(registry)))
     LOG.info(
@@ -146,12 +163,28 @@ async def lifespan(app: FastAPI):
     )
     app.state.pipeline = pipeline
     app.state.registry = registry
+    app.state.out_w = out_w
+    app.state.out_h = out_h
     mg = pipeline._motion_generator
     app.state.current_samples = mg.chunk_size * mg.frame_len
     app.state.future_samples = mg.future_size * mg.frame_len + mg.audio_shift
     app.state.health = CudaHealthChecker()
     async with keep_alive_worker():
         yield
+
+
+def _api_out_size() -> tuple[int, int]:
+    """Return (width, height); default is the upstream 1280x720."""
+    raw = (os.environ.get("AVTR1_API_OUT_SIZE") or "1280x720").strip().lower()
+    raw = raw.replace("×", "x")
+    try:
+        w_text, h_text = raw.split("x", 1)
+        width, height = int(w_text), int(h_text)
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError(f"AVTR1_API_OUT_SIZE must be WIDTHxHEIGHT, got {raw!r}") from exc
+    if width <= 0 or height <= 0 or width % 2 or height % 2:
+        raise RuntimeError("AVTR1_API_OUT_SIZE must be positive even dimensions")
+    return width, height
 
 
 app = FastAPI(lifespan=lifespan)
@@ -257,7 +290,7 @@ async def process_audio_v3(
 
 
 @app.get("/avatars")
-async def avatars(request: Request) -> dict[str, list[str]]:
+async def avatars(request: Request) -> dict:
     """List the avatar ids and background ids loaded at startup (sorted).
 
     Backgrounds excludes the reserved ``transparent`` sentinel since callers
@@ -268,7 +301,12 @@ async def avatars(request: Request) -> dict[str, list[str]]:
     backgrounds: list[str] = []
     if pipeline is not None:
         backgrounds = sorted(b for b in pipeline._backgrounds if b != TRANSPARENT_BG_ID)
-    return {"avatars": sorted(registry), "backgrounds": backgrounds}
+    return {
+        "avatars": sorted(registry),
+        "backgrounds": backgrounds,
+        "width": getattr(request.app.state, "out_w", None),
+        "height": getattr(request.app.state, "out_h", None),
+    }
 
 
 @app.get("/health")

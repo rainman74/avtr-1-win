@@ -85,7 +85,8 @@ load, full offline render, warm-render benchmark and native 900×636 reference.
 1. [Quick Start](#1-quick-start)
 2. [Performance](#2-performance)
 3. [Windows setup and tests](#windows-setup-and-tests)
-4. [License](#license)
+4. [Local streaming runtime options](#local-streaming-runtime-options)
+5. [License](#license)
 
 ---
 
@@ -271,6 +272,60 @@ Linux `.engine` or `.so` files into this repository.
 The mixed-precision pin is required for the Windows decoder; do not build an
 unpinned FP16 decoder for this runtime. After a rebuild, put the new
 engines/plugin DLL into `artifacts\main\` and commit them with Git LFS.
+
+---
+
+## Local streaming runtime options
+
+### Windows launch
+
+On Windows, `scripts/run_local_stream.py` starts the renderer and streamer with
+the active Python environment; `pixi` is not required there. Run it from the
+repository root after installing into `.venv`:
+
+```powershell
+.venv\Scripts\python.exe scripts\run_local_stream.py
+```
+
+The launcher adds `src\` to `PYTHONPATH` for both children and wires the
+streamer to the local renderer URL. Linux keeps the existing pixi launch path.
+
+Optional launcher environment variables:
+
+- `STREAMER_HOST` (default `127.0.0.1`) and `STREAMER_PORT` (default `7860`)
+  set the streamer signaling/UI address.
+- `RENDERER_PORT` (default `8000`) sets the local renderer port.
+- `AVTR1_RENDERER_HOST` sets the renderer bind address on Windows (default
+  `0.0.0.0`).
+
+### Renderer and streamer output size
+
+Two optional variables make the output size configurable without editing code:
+
+- `AVTR1_STREAM_OUT_SIZE=WIDTHxHEIGHT` overrides the streamer output size; the
+  default is `720x1280`. Invalid values fall back to that default.
+- `AVTR1_API_OUT_SIZE=WIDTHxHEIGHT` sets the renderer API output size; the
+  default is `1280x720`.
+
+Both accept positive, even dimensions. The renderer rejects an invalid
+`AVTR1_API_OUT_SIZE` at startup. `GET /avatars` includes the loaded `width` and
+`height`, so clients can discover the active API output size without reading
+environment variables.
+
+### Portraits and avatar selection
+
+- `AVTR1_API_PORTRAITS_DIR` selects an alternate directory of portrait PNGs
+  instead of the artifact `reference_frames` directory. Avatar ids are the
+  sorted PNG stems.
+- `AVTR1_API_AVATARS` is an optional comma-separated subset of those ids to
+  load. Unknown ids fail startup with an explicit error listing the missing
+  names; an empty or unset value loads all discovered portraits.
+- `GET /avatars` returns `avatars`, `backgrounds`, `width` and `height`.
+
+### Connection status
+
+A dropped or failed local WebRTC peer connection is reported as
+`connection_lost` instead of being classified as an absent-user timeout.
 
 ---
 

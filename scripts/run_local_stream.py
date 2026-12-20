@@ -52,13 +52,26 @@ def _start_renderer(port: int) -> subprocess.Popen[bytes]:
     # set it via uvicorn here by invoking app:app directly with --port.
     # Disable the LB keep-alive worker -- there is no LB in the local setup.
     env.setdefault("LOAD_BALANCER_URL", "disabled")
-    cmd = [
-        "pixi", "run", "-e", "default",
-        "python", "-m", "uvicorn",
-        "avtr1_renderer.api.app:app",
-        "--host", "0.0.0.0",
-        "--port", str(port),
-    ]
+    src_dir = str(Path(__file__).resolve().parent.parent / "src")
+    if os.name == "nt":
+        # Use the active Windows Python environment directly; pixi is optional
+        # here because a native env already provides the Windows/TensorRT DLLs.
+        env["PYTHONPATH"] = src_dir + os.pathsep + env.get("PYTHONPATH", "")
+        host = os.environ.get("AVTR1_RENDERER_HOST", "0.0.0.0")
+        cmd = [
+            sys.executable, "-m", "uvicorn",
+            "avtr1_renderer.api.app:app",
+            "--host", host,
+            "--port", str(port),
+        ]
+    else:
+        cmd = [
+            "pixi", "run", "-e", "default",
+            "python", "-m", "uvicorn",
+            "avtr1_renderer.api.app:app",
+            "--host", "0.0.0.0",
+            "--port", str(port),
+        ]
     LOG.info("starting renderer: %s", " ".join(cmd))
     return subprocess.Popen(cmd, env=env)
 
@@ -102,6 +115,8 @@ def _wait_for_health(
 
 def _start_streamer(host: str, port: int, renderer_port: int) -> subprocess.Popen[bytes]:
     env = os.environ.copy()
+    src_dir = str(Path(__file__).resolve().parent.parent / "src")
+    env["PYTHONPATH"] = src_dir + os.pathsep + env.get("PYTHONPATH", "")
     # Note the double `RENDERERS__` segment: `Config.renderers: RenderersConfig`
     # is itself a settings model with a `renderers` field, so the env path is
     # Config.renderers.renderers["avtrn-1"]. Matches upstream local.env convention.

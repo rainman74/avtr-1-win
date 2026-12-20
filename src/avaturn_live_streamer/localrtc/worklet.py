@@ -159,7 +159,7 @@ class LocalRTCWorklet:
                 joined = True
             elif state in ("closed", "failed", "disconnected") and joined:
                 await bus.publish(ParticipantLeft(participant_id="local"))
-                await bus.publish(Shutdown(reason="user_absent_timeout"))
+                await bus.publish(Shutdown(reason="connection_lost"))
                 return
 
     async def _read_user_audio_loop(self, bus: EventBus, clocks: StreamClocks) -> None:
