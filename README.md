@@ -2,7 +2,7 @@
 
 # AVTR-1
 
-**Windows x64/amd64:** see the [Quick Start](#1-quick-start) and
+**Windows x64/amd64:** see the [Quick Start](#1--quick-start) and
 [Windows setup and tests](#windows-setup-and-tests) below for the standalone
 Windows setup, included model/engine bundle, Git LFS and offline usage.
 
@@ -35,7 +35,7 @@ Windows setup, included model/engine bundle, Git LFS and offline usage.
 
 ## Windows x64 engine bundles and GPU compatibility
 
-The public Windows repository ships a **complete offline bundle** under `artifacts/main/` via Git LFS: all model weights, ONNX/Scripted/Safetensors files, avatars/backgrounds, the normalizer, and **seven active TensorRT engines plus the FP32 fallback decoder**. No HuggingFace download or token is required for the standard run. The [Quick Start](#1-quick-start) below covers setup and offline commands.
+The public Windows repository ships a **complete offline bundle** under `artifacts/main/` via Git LFS: all model weights, ONNX/Scripted/Safetensors files, avatars/backgrounds, the normalizer, and **seven active TensorRT engines plus the FP32 fallback decoder**. No HuggingFace download or token is required for the standard run. The [Quick Start](#1--quick-start) below covers setup and offline commands.
 
 ### Standard bundle: sm86 (RTX 30 / RTX 3080)
 
@@ -82,7 +82,7 @@ load, full offline render, warm-render benchmark and native 900×636 reference.
 
 ## Table of Contents
 
-1. [Quick Start](#1-quick-start)
+1. [Quick Start](#1--quick-start)
 2. [Performance](#2-performance)
 3. [Windows setup and tests](#windows-setup-and-tests)
 4. [WebRTC streaming runtime options](#webrtc-streaming-runtime-options)

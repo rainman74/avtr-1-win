@@ -6,7 +6,7 @@ shipped TensorRT engines and the native plugin DLL. All paths resolve relative
 to this `tests` folder.
 
 Run them from the repository root with the Python environment whose Windows
-dependencies are listed in the main [README.md](../README.md#1-quick-start).
+dependencies are listed in the main [README.md](../README.md#1--quick-start).
 
 | Script | Purpose |
 |---|---|
