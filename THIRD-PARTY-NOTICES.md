@@ -48,15 +48,15 @@ Licensed under the Apache License, Version 2.0.
 
 ---
 
-## grid_sample 3D TensorRT Plugin (`renderer_runtime_artifacts/libgrid_sample_3d_plugin.so`)
+## grid_sample 3D TensorRT Plugin (`renderer_runtime_artifacts/libgrid_sample_3d_plugin.dll`)
 
 Compiled TensorRT plugin implementing 3D grid_sample for the warp network.
 
 - **Upstream:** https://github.com/SeanWangJS/grid-sample3d-trt-plugin
 - **Original author:** Sean Wang (SeanWangJS)
 - **License:** Apache-2.0
-- **Modifications:** Compiled binary for x86_64 Linux against CUDA 12 / TRT 10
-  ABI. Source code unchanged.
+- **Modifications:** Compiled binary for x86_64 Windows against the CUDA 13 /
+  TensorRT 10.16 ABI. Source code unchanged.
 
 ```
 Copyright (c) Sean Wang

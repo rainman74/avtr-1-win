@@ -21,7 +21,7 @@ class OutputAllocator(trt.IOutputAllocator):
         self.shapes[tensor_name] = tuple(shape)
 
 def load_plugin(logger: trt.Logger):
-    success = ctypes.CDLL("build/libgrid_sample_3d_plugin.so", mode = ctypes.RTLD_GLOBAL)
+    success = ctypes.CDLL(r"build\Release\grid_sample_3d_plugin.dll", mode=ctypes.RTLD_GLOBAL)
     if not success:
         print("load grid_sample_3d plugin error")
         raise Exception()

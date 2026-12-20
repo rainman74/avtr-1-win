@@ -9,8 +9,7 @@ dist/
 build/
 .eggs/
 
-# Virtual environments / pixi
-.pixi/
+# Virtual environments
 .venv/
 venv/
 
@@ -59,9 +58,8 @@ _metadata
 .ipynb_checkpoints/
 *.ipynb
 
-# Locks (pixi.lock is committed; others are not)
+# Locks are not committed
 *.lock
-!pixi.lock
 
 # Internal scripts — not for public repo
 scripts/upload_to_hf.py
