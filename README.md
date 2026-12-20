@@ -293,10 +293,11 @@ packages above, the streamer and its local WebRTC stack need:
 
 These packages provide the local WebRTC peer, conversation-engine clients,
 settings/logging and CLI used by the streamer. `aiortc` pulls its own
-transitive dependencies. The upstream local stream UI runs a conversation
-engine such as OpenAI, Cartesia or Nora; credentials for hosted engines are
-entered per session in the
-local stream UI and are not stored in this repository. On Linux the
+transitive dependencies. The upstream local stream UI uses the hosted OpenAI
+or Cartesia conversation engines; their credentials are entered per session
+in the local stream UI and are not stored in this repository. Nora is a
+separate local-server WebRTC integration and alternative that does not
+require those hosted conversation engines. On Linux the
 `[feature.streamer]` Pixi environment in `pixi.toml` already contains these
 streamer dependencies.
 
