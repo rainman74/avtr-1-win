@@ -17,7 +17,7 @@ constructing the ``Chunk``.
 Run locally::
 
     AVTR1_LOCAL_STORAGE=/var/lib/avtr1/artifacts \\
-    pixi run python -m avtr1_renderer.api.app
+    .venv/Scripts/python.exe -m avtr1_renderer.api.app
 """
 
 from __future__ import annotations

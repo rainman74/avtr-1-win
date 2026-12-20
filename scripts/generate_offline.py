@@ -6,16 +6,16 @@
 Downloads any missing models from HuggingFace on first run.
 
 Usage:
-    pixi run generate_offline --speech path/to/speech.mp3 --bg plain_white
-    pixi run generate_offline --speech s.wav --listen l.wav --bg plain_white
-    pixi run generate_offline --duration 10 --bg plain_white                          # 10 s silence
-    pixi run generate_offline --speech s.wav --bg plain_white --no-mux                # video only
-    pixi run generate_offline --speech s.wav --bg plain_white --stream-frames         # per-frame (default)
-    pixi run generate_offline --speech s.wav --bg plain_white --no-stream-frames      # batched mode
+    .venv/Scripts/python.exe scripts/generate_offline.py --speech path/to/speech.mp3 --bg plain_white
+    .venv/Scripts/python.exe scripts/generate_offline.py --speech s.wav --listen l.wav --bg plain_white
+    .venv/Scripts/python.exe scripts/generate_offline.py --duration 10 --bg plain_white                          # 10 s silence
+    .venv/Scripts/python.exe scripts/generate_offline.py --speech s.wav --bg plain_white --no-mux                # video only
+    .venv/Scripts/python.exe scripts/generate_offline.py --speech s.wav --bg plain_white --stream-frames         # per-frame (default)
+    .venv/Scripts/python.exe scripts/generate_offline.py --speech s.wav --bg plain_white --no-stream-frames      # batched mode
 
 Requirements:
     AVTR1 TRT engines must be built first:
-        pixi run build-avtr1
+        .venv/Scripts/python.exe scripts/build_avtr1_engines.py
 """
 
 from __future__ import annotations

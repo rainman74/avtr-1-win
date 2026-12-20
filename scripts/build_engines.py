@@ -6,8 +6,8 @@
 Thin wrapper that runs the three engine build scripts in sequence.
 
 Usage:
-    pixi run python scripts/build_engines.py
-    pixi run python scripts/build_engines.py --no-fp16
+    .venv/Scripts/python.exe scripts/build_engines.py
+    .venv/Scripts/python.exe scripts/build_engines.py --no-fp16
 """
 
 from __future__ import annotations

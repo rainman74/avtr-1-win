@@ -4,8 +4,8 @@
 """Download all HuggingFace artifacts to local storage.
 
 Usage:
-    pixi run python scripts/download_artifacts.py
-    pixi run python scripts/download_artifacts.py --workers 8
+    .venv/Scripts/python.exe scripts/download_artifacts.py
+    .venv/Scripts/python.exe scripts/download_artifacts.py --workers 8
 """
 
 from __future__ import annotations

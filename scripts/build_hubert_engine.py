@@ -10,8 +10,8 @@ dim) and folds the resulting ``5`` "current" features into a 75-frame
 feature buffer carried in ``State``.
 
 Usage:
-    pixi run python scripts/build_hubert_engine.py            # downloads ONNX from HF
-    pixi run python scripts/build_hubert_engine.py --onnx /path/to/hubert-lbs-avtr1.onnx
+    .venv/Scripts/python.exe scripts/build_hubert_engine.py            # downloads ONNX from HF
+    .venv/Scripts/python.exe scripts/build_hubert_engine.py --onnx /path/to/hubert-lbs-avtr1.onnx
 """
 
 from __future__ import annotations

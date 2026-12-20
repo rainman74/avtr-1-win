@@ -3,8 +3,8 @@
 
 """Top-level orchestrator: renderer subprocess + health-poll + streamer.
 
-Spawns the avtr1_renderer FastAPI app under the renderer env (`pixi run -e default
-python -m avtr1_renderer.api.app`), polls `GET /health` until it returns 200,
+Spawns the avtr1_renderer FastAPI app with the active `.venv` Python
+(`python -m avtr1_renderer.api.app`), polls `GET /health` until it returns 200,
 then spawns the localrtc streamer (`python -m avaturn_live_streamer.local_stream_cli`).
 Both children inherit env so AVTR1_LOCAL_STORAGE / CLOUDFLARE_TURN_* propagate
 from the parent shell. Conversation-engine credentials (OpenAI / Cartesia API
@@ -13,8 +13,8 @@ browser's localStorage, not env. The streamer's renderer wiring is injected here
 (mode=single, lb_or_instance_url=http://localhost:{RENDERER_PORT}) so no backend
 env file is read.
 
-Run via the streamer env:
-    pixi run -e streamer python scripts/run_local_stream.py
+Run with the Windows virtual environment:
+    .venv/Scripts/python.exe scripts/run_local_stream.py
 """
 
 from __future__ import annotations
@@ -53,25 +53,16 @@ def _start_renderer(port: int) -> subprocess.Popen[bytes]:
     # Disable the LB keep-alive worker -- there is no LB in the local setup.
     env.setdefault("LOAD_BALANCER_URL", "disabled")
     src_dir = str(Path(__file__).resolve().parent.parent / "src")
-    if os.name == "nt":
-        # Use the active Windows Python environment directly; pixi is optional
-        # here because a native env already provides the Windows/TensorRT DLLs.
-        env["PYTHONPATH"] = src_dir + os.pathsep + env.get("PYTHONPATH", "")
-        host = os.environ.get("AVTR1_RENDERER_HOST", "0.0.0.0")
-        cmd = [
-            sys.executable, "-m", "uvicorn",
-            "avtr1_renderer.api.app:app",
-            "--host", host,
-            "--port", str(port),
-        ]
-    else:
-        cmd = [
-            "pixi", "run", "-e", "default",
-            "python", "-m", "uvicorn",
-            "avtr1_renderer.api.app:app",
-            "--host", "0.0.0.0",
-            "--port", str(port),
-        ]
+    # Use the active Windows Python environment directly; the native .venv
+    # already provides the Windows/TensorRT DLLs.
+    env["PYTHONPATH"] = src_dir + os.pathsep + env.get("PYTHONPATH", "")
+    host = os.environ.get("AVTR1_RENDERER_HOST", "0.0.0.0")
+    cmd = [
+        sys.executable, "-m", "uvicorn",
+        "avtr1_renderer.api.app:app",
+        "--host", host,
+        "--port", str(port),
+    ]
     LOG.info("starting renderer: %s", " ".join(cmd))
     return subprocess.Popen(cmd, env=env)
 

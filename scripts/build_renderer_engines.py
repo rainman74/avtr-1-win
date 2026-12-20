@@ -19,10 +19,10 @@ straight into a TensorRT builder with a dynamic [1..max_batch] profile,
 and writes the engine. No on-disk surged ONNX is kept.
 
 Usage:
-    pixi run python scripts/build_renderer_engines.py             # build all four
-    pixi run python scripts/build_renderer_engines.py decoder     # build one
-    pixi run python scripts/build_renderer_engines.py warp modnet
-    pixi run python scripts/build_renderer_engines.py --max-batch 8
+    .venv/Scripts/python.exe scripts/build_renderer_engines.py             # build all four
+    .venv/Scripts/python.exe scripts/build_renderer_engines.py decoder     # build one
+    .venv/Scripts/python.exe scripts/build_renderer_engines.py warp modnet
+    .venv/Scripts/python.exe scripts/build_renderer_engines.py --max-batch 8
 
 The exploratory originals are kept under ``scratchbook/surgery/`` for
 reference; the runtime path consumes the engines this script writes.

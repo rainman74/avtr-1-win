@@ -6,14 +6,14 @@
 Can connect to an already-running server or start one automatically.
 
 Usage — against a running server:
-    pixi run python scripts/test_api.py \\
+    .venv/Scripts/python.exe scripts/test_api.py \\
         --url http://localhost:8000 \\
         --audio example/basic.mp3 \\
         --avatar anya_03_studio \\
         --out api_test_output.mp4
 
 Usage — start server automatically:
-    pixi run python scripts/test_api.py \\
+    .venv/Scripts/python.exe scripts/test_api.py \\
         --audio example/basic.mp3 \\
         --avatar anya_03_studio \\
         --out api_test_output.mp4

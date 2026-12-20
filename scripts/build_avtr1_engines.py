@@ -22,8 +22,8 @@ guidance strength per request without rebuilding; the runtime broadcasts
 a single scalar across all coords.
 
 Usage:
-    pixi run python scripts/build_avtr1_engines.py               # downloads checkpoint from HF
-    pixi run python scripts/build_avtr1_engines.py --ckpt /path/to/train-39.scripted.pt
+    .venv/Scripts/python.exe scripts/build_avtr1_engines.py               # downloads checkpoint from HF
+    .venv/Scripts/python.exe scripts/build_avtr1_engines.py --ckpt /path/to/train-39.scripted.pt
 
 Outputs (where ``suffix`` = ``fp16`` or ``fp32``):
     <prefix>_encode_<suffix>.engine

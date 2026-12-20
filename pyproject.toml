@@ -7,9 +7,9 @@ name = "avtr1-renderer"
 version = "0.1.0"
 description = "Avaturn live face-renderer pipeline."
 requires-python = ">=3.12"
-# Runtime dependencies are managed by pixi.toml — this list is left
-# empty so an editable install via `pixi install` doesn't fight the
-# pixi-resolved environment.
+# Runtime dependencies are documented in README.md for the tested Windows
+# .venv; the editable package install uses that environment directly.
+# This list stays empty because the Windows setup is explicit in the README.
 dependencies = []
 
 [tool.setuptools.packages.find]

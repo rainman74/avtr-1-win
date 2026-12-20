@@ -272,7 +272,7 @@ Use `--ampere-plus --out-dir artifacts-ampere-plus\main\renderer_runtime_artifac
 for the optional compatibility bundle. Other engine builders are
 `scripts\build_avtr1_engines.py` and `scripts\build_hubert_engine.py`.
 Engine builders write to the repository artifact layout by default; do not copy
-Linux `.engine` or `.so` files into this repository.
+`.engine` files or native libraries built for another platform into this repository.
 The mixed-precision pin is required for the Windows decoder; do not build an
 unpinned FP16 decoder for this runtime. After a rebuild, put the new
 engines/plugin DLL into `artifacts\main\` and commit them with Git LFS.
@@ -303,12 +303,11 @@ streamer packages into the active `.venv` with the command above: `aiortc`,
 `typeid-python`, `uuid6`, `python-dotenv`, `soxr`, `websockets` and
 `opentelemetry-api`. The renderer/offline prerequisites already include
 `fastapi`, `uvicorn`, `numpy`, `httpx`, `tenacity`, `attrs`, `av` and `anyio`.
-`pixi` is not required on Windows.
 
 ### Windows launch
 
 On Windows, `scripts/run_local_stream.py` starts the renderer and streamer with
-the active Python environment; `pixi` is not required there. Run it from the
+the active `.venv` Python environment. Run it from the
 repository root after installing into `.venv`:
 
 ```powershell
@@ -316,7 +315,7 @@ repository root after installing into `.venv`:
 ```
 
 The launcher adds `src\` to `PYTHONPATH` for both children and wires the
-streamer to the local renderer URL. Linux keeps the existing pixi launch path.
+streamer to the local renderer URL.
 
 Optional launcher environment variables:
 
