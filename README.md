@@ -29,8 +29,7 @@ Windows setup, included model/engine bundle, Git LFS and offline usage.
 - [x] Renderer HTTP API (`src\avtr1_renderer\api\`)
 - [x] Local live-streaming backend source (`src\avaturn_live_streamer\`)
 - [x] Technical report ([AVTR-1: Open Stack for Real-Time Interactive Avatars](https://arxiv.org/abs/2609.22913))
-- [x] Documented, tested Windows setup for the WebRTC streaming backend
-      (validated in the [Nora integration](https://github.com/rainman74/nora))
+- [x] Documented, tested Windows setup for the WebRTC streaming backend ([Nora – Live AI Avatar](https://github.com/rainman74/nora))
 
 ---
 
