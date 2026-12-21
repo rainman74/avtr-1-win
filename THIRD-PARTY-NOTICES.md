@@ -4,7 +4,8 @@ This repository bundles third-party model weights and binaries under their
 upstream licenses. The AVTR-1 weights and avatar assets are licensed
 separately — see [LICENSE](LICENSE).
 
-Bundled components (HuBERT, MODNet, grid_sample plugin) are Apache-2.0. The
+Bundled components (HuBERT, MODNet, grid_sample plugin and the official
+TensorRT public C++ headers described below) are Apache-2.0. The
 renderer pipeline depends on LivePortrait (MIT) and InsightFace
 (MIT code, **non-commercial research only** for pretrained models). The
 AVTR-1 motion-generator architecture derives from MIT-licensed research code.
@@ -62,6 +63,25 @@ Compiled TensorRT plugin implementing 3D grid_sample for the warp network.
 Copyright (c) Sean Wang
 Licensed under the Apache License, Version 2.0.
 ```
+
+---
+
+## NVIDIA TensorRT public C++ headers (`third_party/tensorrt/include/`)
+
+Unmodified public C++ headers from the official NVIDIA TensorRT 10.16.1.11
+Windows package, bundled so the optional grid-sample plugin can be rebuilt
+against the exact tested header version.
+
+- **Upstream:** https://github.com/NVIDIA/TensorRT
+- **Original author / rights holder:** NVIDIA CORPORATION & AFFILIATES
+- **License:** Apache-2.0; the full license text is in
+  `third_party/tensorrt/LICENSE`.
+- **Modifications:** None; only the public headers are redistributed. The
+  package URL, archive size and SHA-256 hash of every header are recorded in
+  `third_party/tensorrt/PROVENANCE.json`.
+
+The TensorRT runtime binaries and Python packages are not bundled here; they
+remain separate NVIDIA-licensed dependencies.
 
 ---
 

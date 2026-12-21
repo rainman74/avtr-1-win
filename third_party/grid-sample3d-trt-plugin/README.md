@@ -19,9 +19,12 @@ For a reproducible build using the headers bundled in this checkout, pass
 `-DGRID_SAMPLE_3D_BUILD_TESTS=OFF` to skip the direct CUDA kernel test target
 and use `-DCMAKE_CUDA_ARCHITECTURES=<arch>` to select one target architecture.
 The default remains tests `ON` and the existing multi-architecture plugin
-configuration when that variable is not supplied. From an AVTR-1-win checkout,
-`scripts\build_grid_sample_plugin.ps1` automates this staging build and
-generates the TensorRT import library from the local DLL when needed.
+configuration when that variable is not supplied. From the AVTR-1-win
+repository root, `scripts\build_grid_sample_plugin.ps1` — or its command-line
+wrapper `scripts\build_libgrid_3d_plugin.cmd` / `.ps1` — automates this
+staging build and generates the TensorRT import library from the local DLL
+when needed. The wrapper accepts the same parameters; `-Install` is required
+to replace the bundled DLL after validation and a backup.
 
 The default Visual Studio generator writes `grid_sample_3d_plugin.dll` under
 `build\Release\`; the exact output directory depends on the selected CMake

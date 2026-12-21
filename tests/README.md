@@ -15,13 +15,20 @@ dependencies are listed in the main [README.md](../README.md#1--quick-start).
 | `avtr1_warm_render_test.py` | loads the bundled pipeline once and renders several jobs to measure warm performance |
 | `avtr1_reference_900x636_test.py` | renders the bundled 900×636 browser reference at native size without crop |
 | `assets/avtr1_ref_900x636.png` | reference image used by the reference test |
+| `test_windows_plugin_build.py` | static contract for CMake test/architecture options, neutral build/wrapper scripts and official TensorRT header hashes; no GPU build required |
 
 ```powershell
 .venv\Scripts\python.exe -B tests\test_pipeline_load.py
 .venv\Scripts\python.exe -B tests\test_offline_render.py
 .venv\Scripts\python.exe -B tests\avtr1_warm_render_test.py
 .venv\Scripts\python.exe -B tests\avtr1_reference_900x636_test.py
+.venv\Scripts\python.exe -B tests\test_windows_plugin_build.py
 ```
+
+The optional Windows plugin rebuild itself is documented in the main
+[README.md](../README.md#windows-setup-and-tests). Use
+`scripts\build_libgrid_3d_plugin.cmd -CudaArch 86` for a staged build; the
+bundled DLL is only replaced with an explicit `-Install`.
 
 Optional environment variables:
 

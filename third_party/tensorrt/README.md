@@ -12,7 +12,9 @@ system-wide TensorRT installation or a network fetch.
 - Header license: Apache License 2.0, see [LICENSE](LICENSE). The headers are
   otherwise unmodified NVIDIA sources.
 
-`scripts\build_grid_sample_plugin.ps1` uses this directory by default. The
-runtime DLL (`nvinfer_10.dll`) still comes from the installed TensorRT Python
-package or a local distribution; `scripts\fetch_tensorrt_headers.py` exists
-only to refresh or verify this header cache against the official archive.
+`scripts\build_grid_sample_plugin.ps1` uses this directory by default; the
+repository-root wrapper `scripts\build_libgrid_3d_plugin.ps1` / `.cmd`
+forwards the same build parameters. The runtime DLL (`nvinfer_10.dll`) still
+comes from the installed TensorRT Python package or a local distribution;
+`scripts\fetch_tensorrt_headers.py` exists only to refresh or verify this
+header cache against the official archive.
