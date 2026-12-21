@@ -15,6 +15,14 @@ cmake -S . -B build -A x64 -DTensorRT_ROOT="C:\path\to\TensorRT"
 cmake --build build --config Release
 ```
 
+For a reproducible build using the headers bundled in this checkout, pass
+`-DGRID_SAMPLE_3D_BUILD_TESTS=OFF` to skip the direct CUDA kernel test target
+and use `-DCMAKE_CUDA_ARCHITECTURES=<arch>` to select one target architecture.
+The default remains tests `ON` and the existing multi-architecture plugin
+configuration when that variable is not supplied. From an AVTR-1-win checkout,
+`scripts\build_grid_sample_plugin.ps1` automates this staging build and
+generates the TensorRT import library from the local DLL when needed.
+
 The default Visual Studio generator writes `grid_sample_3d_plugin.dll` under
 `build\Release\`; the exact output directory depends on the selected CMake
 generator. Use the x64 library matching the installed TensorRT/CUDA ABI.

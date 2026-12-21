@@ -14,4 +14,6 @@ add_executable(${TEST_GRID_SAMPLE} test.cpp)
 target_include_directories(${TEST_GRID_SAMPLE} PUBLIC ${PROJECT_INCLUDE_DIR} ${CUDA_ROOT}/include)
 target_link_libraries(${TEST_GRID_SAMPLE} ${PARENT_PROJECT_NAME} CUDA::cudart)
 
-set_target_properties(${TEST_GRID_SAMPLE} PROPERTIES CUDA_ARCHITECTURES "89")
+if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set_target_properties(${TEST_GRID_SAMPLE} PROPERTIES CUDA_ARCHITECTURES "89")
+endif()

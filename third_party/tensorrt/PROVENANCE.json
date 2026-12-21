@@ -1,0 +1,72 @@
+{
+  "url": "https://developer.download.nvidia.com/compute/machine-learning/tensorrt/10.16.1/zip/TensorRT-10.16.1.11.Windows.amd64.cuda-13.2.zip",
+  "archive_bytes": 1940607260,
+  "version": "10.16.1.11",
+  "headers": [
+    {
+      "name": "NvInfer.h",
+      "bytes": 449800,
+      "sha256": "19a5e854a3c9c5029ef715c0e732b2b7e68313e07d04d779dfbd565081d13537"
+    },
+    {
+      "name": "NvInferImpl.h",
+      "bytes": 67270,
+      "sha256": "8bdcfb020232dc76c719fc2ca617c3ee3babef4da78f4a9b5eb5af3fdff900be"
+    },
+    {
+      "name": "NvInferLegacyDims.h",
+      "bytes": 4214,
+      "sha256": "99a80d98a7cdcac515d64a5f48dafe2a6d4f920c4513ec3f2b07bacf7c4ab09f"
+    },
+    {
+      "name": "NvInferPlugin.h",
+      "bytes": 1582,
+      "sha256": "3ab7107afc15e4317a17a57b31d7d42d677091380918bfc2dc45eb4ab38570ad"
+    },
+    {
+      "name": "NvInferPluginBase.h",
+      "bytes": 9253,
+      "sha256": "6088613d4657d17eff6f351c196c5bd79c264636f2979a9f7e83e4c445c16efa"
+    },
+    {
+      "name": "NvInferPluginUtils.h",
+      "bytes": 10356,
+      "sha256": "367f961bbb3126e59cfd415650d077023f4d7d697d21f3ee92fef8b1b4ec7d28"
+    },
+    {
+      "name": "NvInferRuntime.h",
+      "bytes": 240904,
+      "sha256": "4554517f01de87f8dd9f0b5c38bf400a72edbad5c5861d2e554bde5d5a60b050"
+    },
+    {
+      "name": "NvInferRuntimeBase.h",
+      "bytes": 27457,
+      "sha256": "8a9bb4b9e9d59dae60e6a5bc2292d93f841d45760df91fbc7f0ae6edbe08273d"
+    },
+    {
+      "name": "NvInferRuntimeCommon.h",
+      "bytes": 13551,
+      "sha256": "c2f97d350090f106e995bf4522a89dd19ab0c15441023408ac6bf19fe7506688"
+    },
+    {
+      "name": "NvInferRuntimePlugin.h",
+      "bytes": 45791,
+      "sha256": "b6f531b4cf6d918e6a0199a7a100d3fc7f8852e868cc0abaeff7228669a01e41"
+    },
+    {
+      "name": "NvInferVersion.h",
+      "bytes": 1885,
+      "sha256": "29cda498d28c090987be1ad649a4f1108b9811abf59d89b111bd151393742b15"
+    },
+    {
+      "name": "NvOnnxConfig.h",
+      "bytes": 5964,
+      "sha256": "a64a532c86d5ab9e12b009541541ad54531ce39eeecdc53d7b46cb3b7954d746"
+    },
+    {
+      "name": "NvOnnxParser.h",
+      "bytes": 26522,
+      "sha256": "99424b89edf3ca38a5780523d7aa0e077b805b9c1b1dd5fe8ed65bbad92a6826"
+    }
+  ]
+}

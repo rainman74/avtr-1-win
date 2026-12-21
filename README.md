@@ -255,12 +255,37 @@ purpose.
   GPU/TensorRT/CUDA combination or to reproduce them.
 - **Rebuild prerequisites:** Visual Studio 2026 or Build Tools 2022+ with MSVC
   x64, CMake/Ninja, CUDA 13.5 `nvcc`, TensorRT 10.16 headers and an import
-  library `nvinfer_10.lib` (it can be generated from `nvinfer_10.dll` with
-  `dumpbin /exports` + `lib /def`).
+  library `nvinfer_10.lib`. Official TensorRT 10.16.1.11 headers are bundled
+  under `third_party\tensorrt\include`; the helper can generate the import
+  library from `nvinfer_10.dll` with `dumpbin /exports` + `lib /def`.
 - **Plugin DLL rebuild:** the plugin source is in
-  `third_party\grid-sample3d-trt-plugin\`. Build it with the MSVC x64 developer
-  environment and place the resulting DLL at
-  `artifacts\main\renderer_runtime_artifacts\libgrid_sample_3d_plugin.dll`.
+  `third_party\grid-sample3d-trt-plugin\`. From the repository root run:
+
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build_grid_sample_plugin.ps1 -CudaArch 86
+  ```
+
+  The shorter command-line wrapper `scripts\build_libgrid_3d_plugin.cmd -CudaArch 86`
+  (or `scripts\build_libgrid_3d_plugin.ps1`) forwards the same parameters to that
+  implementation. Both helpers are repository-root tools.
+
+  The script uses the active or repository `.venv` Python environment,
+  bundled TensorRT headers, CUDA, Ninja and the Visual Studio x64 Build Tools.
+  If `nvinfer_10.lib` is absent, it generates the import library from the
+  local `nvinfer_10.dll` exports. Release output stays in the ignored
+  `.windows-build\grid-plugin\` directory. Without `-Install`, the new DLL is
+  load-checked with `ctypes` and left in `stage\libgrid_sample_3d_plugin.dll`;
+  the bundled runtime DLL is not modified. `-Install` creates a timestamped
+  backup under `backups\`, replaces the runtime copy only after validation and
+  rolls back on failure. Optional parameters: `-TensorRTRoot`, `-BuildRoot`,
+  `-SkipLoadCheck`. The build passes `GRID_SAMPLE_3D_BUILD_TESTS=OFF` and
+  forwards `-CudaArch` through `CMAKE_CUDA_ARCHITECTURES` (default 86). The
+  CMake test option defaults ON and keeps its former architecture default when
+  the caller supplies none.
+
+  The official headers, Apache-2.0 license and SHA-256 provenance are in
+  `third_party\tensorrt\`. `scripts\fetch_tensorrt_headers.py` is an optional
+  maintenance helper to refresh or verify that cache from NVIDIA's archive.
 
 Rebuild the default mixed-precision decoder without touching the FP32 fallback:
 
