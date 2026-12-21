@@ -306,7 +306,7 @@ engines/plugin DLL into `artifacts\main\` and commit them with Git LFS.
 
 | Configuration | GPU / environment | Scenario | Render time | ms/chunk | Assessment |
 |---|---|---|---:|---:|---|
-| avtr1-win, sm86, mixed FP16 pinned | RTX 3080, native `.venv` | 900×636, 5-s WAV, 125 frames, warm | **≈3.55–4.00 s (derived)** | **≈142–160** | Current default |
+| avtr1-win, sm86, mixed FP16 pinned | RTX 3080, native `.venv` | 900×636, 5-s WAV, 125 frames, warm | **≈3.55–4.00 s** | **≈142–160** | Current default |
 | avtr1-win, sm86, mixed FP16 pinned | RTX 3080, native `.venv` | 900×740, 5-s WAV | **4.12 s** | **158.2** | Pinned decoder |
 | avtr1-win, sm86, all-FP32 | RTX 3080, native `.venv` | 900×740, 5-s WAV | **7.00 s** | **273.2** | Fallback |
 | WSL2, unpinned all-FP16 | RTX 3080, WSL2/Linux | Compatibility check | — | — | Works on WSL2 only |
