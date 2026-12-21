@@ -306,7 +306,7 @@ engines/plugin DLL into `artifacts\main\` and commit them with Git LFS.
 
 | Configuration | GPU / environment | Scenario | Render time | ms/chunk | Assessment |
 |---|---|---|---:|---:|---|
-| avtr1-win, sm86, mixed FP16 pinned | RTX 3080, native `.venv` | 900×636, 5-s WAV, 125 frames, warm | — | **≈142–160** | Current default |
+| avtr1-win, sm86, mixed FP16 pinned | RTX 3080, native `.venv` | 900×636, 5-s WAV, 125 frames, warm | **≈3.55–4.00 s (derived)** | **≈142–160** | Current default |
 | avtr1-win, sm86, mixed FP16 pinned | RTX 3080, native `.venv` | 900×740, 5-s WAV | **4.12 s** | **158.2** | Pinned decoder |
 | avtr1-win, sm86, all-FP32 | RTX 3080, native `.venv` | 900×740, 5-s WAV | **7.00 s** | **273.2** | Fallback |
 | WSL2, unpinned all-FP16 | RTX 3080, WSL2/Linux | Compatibility check | — | — | Works on WSL2 only |
@@ -314,7 +314,7 @@ engines/plugin DLL into `artifacts\main\` and commit them with Git LFS.
 | avtr1-win, sm86, all-FP32 | RTX 3080, native `.venv` | 1280×720, 60.2-s clip, 1505 frames | **92.1 s test / 95.6 s wall** | **292** | Throughput baseline |
 | avtr1-win, AMPERE_PLUS, all-FP32 | RTX 3080, native `.venv` | 1280×720, 60.2-s clip, 1505 frames | **128.0 s test / 131.3 s wall** | **404** | Built/tested on RTX 3080 only |
 
-- **Current default:** the native 900×636 warm measurement is for the mixed-precision decoder with 16 InstanceNormalization layers pinned to FP32; AVTR plus q5 Whisper use about **6.6 GB of 10 GB VRAM**. An all-FP16 decoder without pinned norms is not supported on Windows (CUDA error 720).
+- **Current default:** the native 900×636 warm measurement is for the mixed-precision decoder with 16 InstanceNormalization layers pinned to FP32; AVTR plus q5 Whisper use about **6.6 GB of 10 GB VRAM**. The recorded result is **142–160 ms per chunk**; no separate wall-clock total was recorded. The render time **3.55–4.00 s** is derived from 125 frames / 5 frames per chunk = 25 chunks, multiplied by the measured per-chunk range. An unpinned all-FP16 decoder is not supported natively on Windows (CUDA error 720).
 - **Decoder comparison:** with identical 900×740 input, the mixed-precision decoder is about **1.7× faster** than all-FP32 and measures **37.0 dB PSNR** against it.
 - **Unpinned all-FP16 decoder:** it works only in the WSL2/Linux bundle. In the native Windows environment (RTX 3080, TensorRT 10.16.1.11 / CUDA 13.5) it produces **CUDA error 720** in the decoder and an unusable video, so it is not supported native. The two status rows intentionally contain no performance values; the native run is invalid and the WSL compatibility path is not interchangeable with the native pinned decoder.
 - **Bundle validation:** sm86 is validated on RTX 3080. AMPERE_PLUS is intended for RTX 40/50, has only been built/tested on RTX 3080, was slower than sm86 there and is not recommended for RTX 30; RTX 40/50 validation and a long mixed-precision endurance run are pending.
