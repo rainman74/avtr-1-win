@@ -317,18 +317,31 @@ packages above, the streamer and its local WebRTC stack need:
 ```
 
 These packages provide the local WebRTC peer, conversation-engine clients,
-settings/logging and CLI used by the streamer. `aiortc` pulls its own
-transitive dependencies. The upstream local stream UI uses the hosted OpenAI
-or Cartesia conversation engines; their credentials are entered per session
-in the local stream UI and are not stored in this repository. On Windows, install these additional
-streamer packages into the active `.venv` with the command above: `aiortc`,
-`asyncstdlib`, `openai`, `pydantic-settings`, `structlog`, `typer`,
-`typeid-python`, `uuid6`, `python-dotenv`, `soxr`, `websockets` and
-`opentelemetry-api`. The renderer/offline prerequisites already include
-`fastapi`, `uvicorn`, `numpy`, `httpx`, `tenacity`, `attrs`, `av` and `anyio`.
-`pixi` is not required on Windows. Nora is a separate local-server WebRTC
-integration and alternative that does not require such a hosted conversation
-engine.
+settings/logging and CLI used by the streamer. They are Python dependencies,
+not vendored source in this repository, and a checkout does not install them
+by itself: run the command above in the active `.venv` before starting the
+streamer. `aiortc` pulls its own transitive dependencies; `pydantic` is
+installed transitively by `openai` and `pydantic-settings`. The renderer/offline
+prerequisites already include `fastapi`, `uvicorn`, `numpy`, `httpx`,
+`tenacity`, `attrs`, `av`, `anyio`, `opencv-python-headless` and `soundfile`;
+`soxr` is already in that offline set and is repeated harmlessly above.
+`pixi` is not required on Windows.
+
+The upstream local stream UI offers two **hosted** conversation engines:
+**OpenAI Realtime** and **Cartesia**. API keys (plus the selected model, voice
+or Cartesia agent ID) are entered in the local UI and persisted in the
+browser's `localStorage` under the UI's settings keys, so they survive page
+reloads until cleared. They are **not** stored in this repository or written
+to a server configuration file. During an active session the UI sends the
+selected engine configuration, including the API key, in the local
+`POST /offer` request; the streamer uses it in memory to mint a short-lived
+realtime token or Cartesia access token. Clear the site data/localStorage or
+use a dedicated browser profile if the browser is shared. No separate
+`cartesia` Python SDK is required: the Cartesia path uses `httpx` and
+`websockets` directly.
+
+Nora is a separate local-server WebRTC integration and alternative that does
+not require such a hosted conversation engine.
 
 ### Windows launch
 
